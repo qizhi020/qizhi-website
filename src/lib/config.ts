@@ -45,6 +45,18 @@ export interface RecruitEntry {
   cta: string;
 }
 
+/**
+ * 解析站点绝对 URL（仅用于 SEO：canonical / OpenGraph / JSON-LD）
+ * 优先级：SITE_URL > COZE_PROJECT_DOMAIN_DEFAULT > 生产兜底 www.qizhi020.com
+ * 环境变量可能带也可能不带协议头，这里统一归一化。
+ */
+function resolveSiteUrl(): string {
+  const raw = process.env.SITE_URL ?? process.env.COZE_PROJECT_DOMAIN_DEFAULT;
+  if (!raw) return 'https://www.qizhi020.com';
+  const withProtocol = /^https?:\/\//.test(raw) ? raw : `https://${raw}`;
+  return withProtocol.replace(/\/+$/, '');
+}
+
 export const siteConfig = {
   /** 机构信息 */
   name: '广州市越秀区齐志社会工作服务中心',
@@ -65,11 +77,23 @@ export const siteConfig = {
   leader: '李晓辉',
   founded: '2014年2月',
 
-  /** 联系方式 */
+  /**
+   * 独立域名（官网为独立站点，不依赖任何第三方平台域名）
+   * - 主域：www.qizhi020.com；裸域 qizhi020.com 在 Nginx 层 301 到 www
+   * - siteUrl 仅用于 SEO 绝对链接（canonical / OpenGraph / JSON-LD）：
+   *   优先取环境变量 SITE_URL，其次沙箱注入的 COZE_PROJECT_DOMAIN_DEFAULT，
+   *   生产环境兜底为 https://www.qizhi020.com
+   * - 站内链接一律使用相对路径，禁止写死任何域名
+   */
+  domain: 'www.qizhi020.com',
+  apexDomain: 'qizhi020.com',
+  siteUrl: resolveSiteUrl(),
+
+  /** 联系方式（均可配置） */
   address: '广东省广州市越秀区', // TODO: 补充详细办公地址
   phone: '020-8352 6666', // TODO: 占位电话，替换为真实联系电话
-  email: 'pr@gongyi020.com', // 机构对外邮箱（可配置）
-  icp: '粤ICP备XXXXXXXX号', // TODO: 备案号占位，上线前替换
+  emails: ['pr@qizhi020.com', 'pr@gongyi020.com'], // 机构对外邮箱（双邮箱并列展示）
+  icp: '粤ICP备XXXXXXXX号', // TODO: 备案号占位，待 www.qizhi020.com 备案通过后填入
 
   /** 慈善组织资质（页脚展示，占位信息请替换） */
   charity: {

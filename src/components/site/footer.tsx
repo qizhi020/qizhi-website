@@ -81,7 +81,17 @@ export function SiteFooter() {
             </li>
             <li className="flex items-start gap-2">
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-honey" aria-hidden />
-              {siteConfig.email}
+              <span className="flex flex-col gap-1">
+                {siteConfig.emails.map((email) => (
+                  <a
+                    key={email}
+                    href={`mailto:${email}`}
+                    className="transition-colors hover:text-honey"
+                  >
+                    {email}
+                  </a>
+                ))}
+              </span>
             </li>
           </ul>
           {/* 微信公众号二维码占位 */}

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const CONTACT_ITEMS = [
   { icon: MapPin, label: '机构地址', value: siteConfig.address },
   { icon: Phone, label: '联系电话', value: siteConfig.phone },
-  { icon: Mail, label: '电子邮箱', value: siteConfig.email },
+  { icon: Mail, label: '电子邮箱', value: siteConfig.emails.join(' / ') },
   { icon: Clock, label: '办公时间', value: '周一至周五 9:00 – 18:00' },
 ];
 

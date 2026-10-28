@@ -48,6 +48,14 @@ src/
 
 Banner 轮播 → 公益头条 → 捐赠数据带（含捐赠按钮）→ 公益项目 → 儿童数字化产品矩阵 → 活动花絮（Tab）→ 月捐合伙人/志愿者招募 → 项目成果数据带 → 综合资讯 → 合作伙伴 → 底部 CTA → 页脚
 
+## 独立域名与部署
+
+- **域名**：主域 `www.qizhi020.com`，裸域 `qizhi020.com` 在 Nginx 层 301 到 www（应用层无需处理）。
+- **独立运行**：应用不依赖任何第三方平台域名，自带 SQLite 数据库（`data/qizhi.db`），单容器/单进程即可运行。
+- **站内链接一律相对路径**；仅 SEO 绝对链接（canonical / OG / JSON-LD）使用 `config.siteUrl`，其取值优先级：`SITE_URL` 环境变量 > `COZE_PROJECT_DOMAIN_DEFAULT` > `https://www.qizhi020.com`。
+- **Nginx 参考配置**：`deploy/nginx.qizhi020.conf.example`（含 HTTPS、裸域 301、反代到 `DEPLOY_RUN_PORT`、静态资源缓存）。
+- **上线 Checklist**：替换 `config.ts` 中的备案号 / 信用代码 / 详细地址 / 真实电话、捐赠与数字产品真实外链；`SITE_URL=https://www.qizhi020.com` 启动。
+
 ## 关键约定
 
 - **改文案/换链接优先改 `src/lib/config.ts`**：月捐/一次性捐赠外链、数字产品入口、招募入口、电话邮箱、备案号、慈善组织资质、捐赠统计、成果数据（书屋 46 间为持续更新数据）、轮播图、合作伙伴全部集中在此。
