@@ -11,6 +11,8 @@ interface SectionHeadingProps {
   moreHref?: string;
   moreText?: string;
   align?: 'center' | 'left';
+  /** 门户风格：标题左侧橙红竖条（仅 align=left 时生效） */
+  bar?: boolean;
 }
 
 export function SectionHeading({
@@ -20,6 +22,7 @@ export function SectionHeading({
   moreHref,
   moreText = '查看更多',
   align = 'center',
+  bar = false,
 }: SectionHeadingProps) {
   const centered = align === 'center';
   return (
@@ -29,8 +32,13 @@ export function SectionHeading({
         centered ? 'flex-col items-center text-center' : 'justify-between',
       )}
     >
-      <div className={cn(centered && 'flex flex-col items-center')}>
-        <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-medium tracking-wider text-clay">
+      <div
+        className={cn(
+          centered && 'flex flex-col items-center',
+          bar && !centered && 'border-l-4 border-primary pl-4',
+        )}
+      >
+        <span className="inline-block w-fit rounded-full bg-accent px-3 py-1 text-xs font-medium tracking-wider text-clay">
           {tag}
         </span>
         <h2 className="mt-3 font-serif text-2xl font-bold text-foreground md:text-3xl">

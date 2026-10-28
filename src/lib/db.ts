@@ -31,6 +31,7 @@ function initSchema(db: DatabaseSync): void {
       summary TEXT NOT NULL DEFAULT '',
       content TEXT NOT NULL DEFAULT '',
       cover_image TEXT NOT NULL DEFAULT '',
+      is_headline INTEGER NOT NULL DEFAULT 0,
       published_at TEXT NOT NULL DEFAULT (date('now', 'localtime')),
       created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
     );
@@ -42,6 +43,12 @@ function initSchema(db: DatabaseSync): void {
       created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
     );
   `);
+
+  // 轻量迁移：为早期版本 news 表补充 is_headline 列
+  const newsCols = db.prepare(`PRAGMA table_info(news)`).all() as unknown as { name: string }[];
+  if (!newsCols.some((c) => c.name === 'is_headline')) {
+    db.exec(`ALTER TABLE news ADD COLUMN is_headline INTEGER NOT NULL DEFAULT 0`);
+  }
 }
 
 export function getDb(): DatabaseSync {

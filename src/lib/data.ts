@@ -1,4 +1,5 @@
 import { getDb } from './db';
+import { siteConfig } from './config';
 
 /** 数据访问层：页面与 API 路由共用 */
 
@@ -23,6 +24,7 @@ export interface NewsItem {
   summary: string;
   content: string;
   cover_image: string;
+  is_headline: number;
   published_at: string;
   created_at: string;
 }
@@ -100,12 +102,29 @@ export function listLatestNews(limit: number): NewsItem[] {
     .all(limit) as unknown as NewsItem[];
 }
 
+/** 公益头条：is_headline = 1 的新闻，按发布日期倒序 */
+export function listHeadlineNews(limit: number): NewsItem[] {
+  const db = getDb();
+  return db
+    .prepare(
+      'SELECT * FROM news WHERE is_headline = 1 ORDER BY published_at DESC, id DESC LIMIT ?',
+    )
+    .all(limit) as unknown as NewsItem[];
+}
+
 export function getNewsCategories(): string[] {
   const db = getDb();
   const rows = db
-    .prepare('SELECT DISTINCT category FROM news ORDER BY category ASC')
+    .prepare('SELECT DISTINCT category FROM news')
     .all() as unknown as { category: string }[];
-  return rows.map((r) => r.category);
+  const cats = rows.map((r) => r.category);
+  // 按配置的「活动花絮」分类顺序排序，未配置的排最后
+  const order = siteConfig.activityCategories as readonly string[];
+  return cats.sort((a, b) => {
+    const ia = order.indexOf(a);
+    const ib = order.indexOf(b);
+    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+  });
 }
 
 export function getNewsBySlug(slug: string): NewsItem | null {

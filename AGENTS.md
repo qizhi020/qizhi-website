@@ -2,7 +2,7 @@
 
 ## 项目概览
 
-广州市越秀区齐志社会工作服务中心（齐志公益）官方网站——面向公众的内容展示型公益官网，仿满天星公益风格。暖橙 + 米白配色，中文界面，PC / 移动端响应式。
+广州市越秀区齐志社会工作服务中心（齐志公益）**独立官网**——面向公众的内容展示型公益官网，独立域名、内容自管理。风格融合：满天星公益的清晰信息架构 + 广州公益网（gongyi020.com）的橙红门户板块感。暖橙红 + 米白配色，中文界面，PC / 移动端响应式。
 
 ### 技术栈
 
@@ -17,7 +17,8 @@ pnpm install        # 安装依赖
 pnpm dev            # 开发（端口取 DEPLOY_RUN_PORT，主仓 5000）
 pnpm build          # 构建
 pnpm lint / pnpm ts-check  # 静态检查
-npx tsx scripts/gen-images.mts  # 重新生成 AI 配图（输出到 public/images/）
+npx tsx scripts/gen-images.mts / gen-images-2.mts  # 重新生成 AI 配图
+npx tsx scripts/reseed.mts  # 重置数据库并重新灌入种子（会清空 projects/news！）
 ```
 
 ## 目录结构
@@ -25,23 +26,35 @@ npx tsx scripts/gen-images.mts  # 重新生成 AI 配图（输出到 public/imag
 ```
 src/
 ├── app/                    # 页面：首页、about、projects、news、contact
-│   ├── api/                # 服务端 API：projects / news / contact
+│   ├── api/                # 服务端 API：projects / news（支持 headline=1）/ contact
 │   ├── projects/[slug]/    # 项目详情（动态路由）
 │   └── news/[slug]/        # 新闻详情（动态路由）
-├── components/site/        # 站点组件（header/footer/banner-carousel/count-up 等）
+├── components/site/        # 站点组件
+│   ├── header.tsx / footer.tsx / banner-carousel.tsx / count-up.tsx / reveal.tsx
+│   ├── headline-news.tsx   # 公益头条（1 大 2 小，取 is_headline=1 的新闻）
+│   ├── activity-gallery.tsx# 活动花絮（客户端 Tab 筛选，fetch /api/news）
+│   ├── digital-products.tsx# 儿童数字化产品矩阵（彩色外链卡片，config 驱动）
+│   ├── recruit-cta.tsx     # 月捐合伙人 / 志愿者招募入口（config 驱动）
+│   └── ...
 ├── lib/
-│   ├── config.ts           # ⭐ 站点全局配置（捐赠外链、联系方式、统计数字、备案号、Banner、合作伙伴）
-│   ├── db.ts               # SQLite 连接与建表（globalThis 缓存防 HMR 重复连接）
-│   ├── seed.ts             # 种子数据（6 个项目 + 8 条新闻，仅空库时写入）
+│   ├── config.ts           # ⭐ 站点全局配置（见下）
+│   ├── db.ts               # SQLite 连接 + 建表 + 轻量迁移（globalThis 缓存防 HMR 重复连接）
+│   ├── seed.ts             # 种子数据（7 个项目 + 13 条新闻，仅空库时写入）
 │   └── data.ts             # 数据访问层（页面与 API 共用）
-└── scripts/gen-images.mts  # AI 配图生成脚本（coze-coding-dev-sdk）
+└── scripts/                # gen-images*.mts（配图生成）、reseed.mts（重置种子）
 ```
+
+## 首页板块顺序（门户结构）
+
+Banner 轮播 → 公益头条 → 捐赠数据带（含捐赠按钮）→ 公益项目 → 儿童数字化产品矩阵 → 活动花絮（Tab）→ 月捐合伙人/志愿者招募 → 项目成果数据带 → 综合资讯 → 合作伙伴 → 底部 CTA → 页脚
 
 ## 关键约定
 
-- **改文案/换链接优先改 `src/lib/config.ts`**：月捐/一次性捐赠外链、电话邮箱、备案号、捐赠统计、成果数据、轮播图、合作伙伴 Logo 全部集中在此。
-- **项目/新闻内容存数据库**：修改内容可直接 SQL 更新 `data/qizhi.db` 的 `projects` / `news` 表；删除 `data/qizhi.db` 后重启会重新灌入 `seed.ts` 的种子数据。
+- **改文案/换链接优先改 `src/lib/config.ts`**：月捐/一次性捐赠外链、数字产品入口、招募入口、电话邮箱、备案号、慈善组织资质、捐赠统计、成果数据（书屋 46 间为持续更新数据）、轮播图、合作伙伴全部集中在此。
+- **新闻分类即活动花絮 Tab**：固定 5 类「护苗计划 / 齐宝和志宝 / 媒体报道 / 志愿活动 / 关于我们」，顺序由 `config.activityCategories` 决定；新增新闻请使用以上分类。
+- **公益头条**：news 表 `is_headline = 1`，建议保持 3 条以内；`/api/news?headline=1` 可取。
+- **项目/新闻内容存数据库**：可直接 SQL 更新 `data/qizhi.db`；`npx tsx scripts/reseed.mts` 重置回种子。
 - **正文 content 格式**：纯文本，`## `/`### ` 开头为标题，`- ` 开头为列表项，空行分段，由 `src/components/site/rich-content.tsx` 渲染。
 - **新增页面**：使用 `PageHero` 做内页头；需读库的页面加 `export const dynamic = 'force-dynamic'`。
-- **捐赠跳转均为站外合规公募平台外链**（target="_blank"），站内不做交易。
+- **捐赠跳转均为站外合规公募平台外链**（target="_blank"），站内不做交易；按钮旁注明善款由具备公开募捐资格的合作基金会接收。
 - 包管理仅用 pnpm；禁止隐式 any；React 19 不重复 import React。

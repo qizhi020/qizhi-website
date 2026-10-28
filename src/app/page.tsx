@@ -1,14 +1,18 @@
 import { BookOpen, HandHeart, Library, School, Users } from 'lucide-react';
+import { ActivityGallery } from '@/components/site/activity-gallery';
 import { BannerCarousel } from '@/components/site/banner-carousel';
 import { CountUp } from '@/components/site/count-up';
+import { DigitalProducts } from '@/components/site/digital-products';
 import { DonationButtons } from '@/components/site/donation-cta';
+import { HeadlineNews } from '@/components/site/headline-news';
 import { NewsCard } from '@/components/site/news-card';
 import { PartnerWall } from '@/components/site/partner-wall';
 import { ProjectCard } from '@/components/site/project-card';
+import { RecruitCTA } from '@/components/site/recruit-cta';
 import { Reveal } from '@/components/site/reveal';
 import { SectionHeading } from '@/components/site/section-heading';
 import { siteConfig } from '@/lib/config';
-import { listLatestNews, listProjects } from '@/lib/data';
+import { getNewsCategories, listHeadlineNews, listLatestNews, listProjects } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,7 +66,12 @@ function ImpactBand() {
                 suffix={item.suffix}
                 className="mt-3 font-serif text-3xl font-bold text-honey md:text-4xl"
               />
-              <p className="mt-1.5 text-sm text-white/75">{item.label}</p>
+              <p className="mt-1.5 text-sm text-white/75">
+                {item.label}
+                {'note' in item && item.note && (
+                  <span className="ml-1 text-xs text-white/50">（{item.note}）</span>
+                )}
+              </p>
             </Reveal>
           );
         })}
@@ -73,14 +82,31 @@ function ImpactBand() {
 
 export default function HomePage() {
   const projects = listProjects({ featured: true });
-  const latestNews = listLatestNews(3);
+  const headlines = listHeadlineNews(3);
+  const latestNews = listLatestNews(6);
+  const activityCategories = getNewsCategories();
 
   return (
     <>
       {/* ① 大幅轮播 Banner */}
       <BannerCarousel slides={siteConfig.banners} />
 
-      {/* ② 捐赠数据 + ③ 捐赠入口 */}
+      {/* ② 公益头条（1 大 2 小） */}
+      {headlines.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-14 md:px-6" aria-label="公益头条">
+          <SectionHeading
+            tag="公益头条"
+            title="聚焦齐志，看见每一份改变"
+            moreHref="/news"
+            moreText="更多资讯"
+            align="left"
+            bar
+          />
+          <HeadlineNews items={headlines} />
+        </section>
+      )}
+
+      {/* ③ 捐赠数据 + 捐赠入口 */}
       <DonationBand />
 
       {/* ④ 公益项目卡片网格 */}
@@ -101,16 +127,53 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ⑤ 项目成果数据带 */}
+      {/* ⑤ 儿童数字化产品矩阵 */}
+      <section className="bg-[#fdf3e4]" aria-label="儿童数字化产品矩阵">
+        <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+          <SectionHeading
+            tag="数字化产品"
+            title="儿童数字化产品矩阵"
+            description="把优质的素养教育与心理支持，送到每一个孩子的指尖"
+          />
+          <DigitalProducts />
+        </div>
+      </section>
+
+      {/* ⑥ 活动花絮（分类 Tab 筛选） */}
+      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6" aria-label="活动花絮">
+        <SectionHeading
+          tag="活动花絮"
+          title="每一个瞬间，都值得记录"
+          description="志愿活动、项目进展与媒体报道，见证孩子们向阳生长的每一步"
+          align="center"
+        />
+        <ActivityGallery categories={activityCategories} />
+      </section>
+
+      {/* ⑦ 月捐合伙人 / 志愿者招募 */}
+      <section className="bg-[#fdf3e4]" aria-label="加入我们">
+        <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+          <SectionHeading
+            tag="加入我们"
+            title="与齐志同行，让爱成为一种习惯"
+            description="无论是一次捐赠、每月坚持，还是亲身参与志愿服务，都是守护孩子的力量"
+          />
+          <RecruitCTA />
+        </div>
+      </section>
+
+      {/* ⑧ 项目成果数据带 */}
       <ImpactBand />
 
-      {/* ⑥ 最新动态 */}
-      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6" aria-label="最新动态">
+      {/* ⑨ 综合资讯 */}
+      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6" aria-label="综合资讯">
         <SectionHeading
-          tag="新闻动态"
+          tag="综合资讯"
           title="公益路上，步履不停"
           moreHref="/news"
           moreText="更多动态"
+          align="left"
+          bar
         />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {latestNews.map((news, index) => (
@@ -121,7 +184,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ⑦ 合作伙伴 Logo 墙 */}
+      {/* ⑩ 合作伙伴 Logo 墙 */}
       <section className="bg-[#fdf3e4]" aria-label="合作伙伴">
         <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
           <SectionHeading

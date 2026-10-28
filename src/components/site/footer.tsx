@@ -99,6 +99,8 @@ export function SiteFooter() {
           <p>
             © {year} {siteConfig.name} 版权所有 · {siteConfig.icp}
           </p>
+          <p>{siteConfig.charity.note}</p>
+          <p>{siteConfig.charity.creditCode}</p>
           <p>{siteConfig.donation.note}</p>
         </div>
       </div>
