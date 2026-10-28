@@ -1,0 +1,145 @@
+import { getDb } from './db';
+
+/** 数据访问层：页面与 API 路由共用 */
+
+export interface Project {
+  id: number;
+  slug: string;
+  title: string;
+  category: string;
+  summary: string;
+  content: string;
+  cover_image: string;
+  is_featured: number;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface NewsItem {
+  id: number;
+  slug: string;
+  title: string;
+  category: string;
+  summary: string;
+  content: string;
+  cover_image: string;
+  published_at: string;
+  created_at: string;
+}
+
+export interface Neighbor {
+  slug: string;
+  title: string;
+}
+
+/* ---------------- 项目 ---------------- */
+
+export function listProjects(opts?: { featured?: boolean }): Project[] {
+  const db = getDb();
+  const sql = opts?.featured
+    ? 'SELECT * FROM projects WHERE is_featured = 1 ORDER BY sort_order ASC, id ASC'
+    : 'SELECT * FROM projects ORDER BY sort_order ASC, id ASC';
+  return db.prepare(sql).all() as unknown as Project[];
+}
+
+export function getProjectBySlug(slug: string): Project | null {
+  const db = getDb();
+  const row = db.prepare('SELECT * FROM projects WHERE slug = ?').get(slug);
+  return (row as unknown as Project) ?? null;
+}
+
+export function getProjectNeighbors(slug: string): { prev: Neighbor | null; next: Neighbor | null } {
+  const db = getDb();
+  const prev = db
+    .prepare(
+      `SELECT slug, title FROM projects
+       WHERE sort_order < (SELECT sort_order FROM projects WHERE slug = ?)
+       ORDER BY sort_order DESC LIMIT 1`,
+    )
+    .get(slug) as unknown as Neighbor | undefined;
+  const next = db
+    .prepare(
+      `SELECT slug, title FROM projects
+       WHERE sort_order > (SELECT sort_order FROM projects WHERE slug = ?)
+       ORDER BY sort_order ASC LIMIT 1`,
+    )
+    .get(slug) as unknown as Neighbor | undefined;
+  return { prev: prev ?? null, next: next ?? null };
+}
+
+/* ---------------- 新闻 ---------------- */
+
+export interface NewsQuery {
+  page: number;
+  pageSize: number;
+  category?: string;
+}
+
+export function listNews(query: NewsQuery): { list: NewsItem[]; total: number } {
+  const db = getDb();
+  const { page, pageSize, category } = query;
+  const where = category ? 'WHERE category = ?' : '';
+  const params: string[] = category ? [category] : [];
+  const totalRow = db
+    .prepare(`SELECT COUNT(*) AS c FROM news ${where}`)
+    .get(...params) as unknown as { c: number };
+  const list = db
+    .prepare(
+      `SELECT * FROM news ${where}
+       ORDER BY published_at DESC, id DESC
+       LIMIT ? OFFSET ?`,
+    )
+    .all(...params, pageSize, (page - 1) * pageSize) as unknown as NewsItem[];
+  return { list, total: totalRow.c };
+}
+
+export function listLatestNews(limit: number): NewsItem[] {
+  const db = getDb();
+  return db
+    .prepare('SELECT * FROM news ORDER BY published_at DESC, id DESC LIMIT ?')
+    .all(limit) as unknown as NewsItem[];
+}
+
+export function getNewsCategories(): string[] {
+  const db = getDb();
+  const rows = db
+    .prepare('SELECT DISTINCT category FROM news ORDER BY category ASC')
+    .all() as unknown as { category: string }[];
+  return rows.map((r) => r.category);
+}
+
+export function getNewsBySlug(slug: string): NewsItem | null {
+  const db = getDb();
+  const row = db.prepare('SELECT * FROM news WHERE slug = ?').get(slug);
+  return (row as unknown as NewsItem) ?? null;
+}
+
+export function getNewsNeighbors(slug: string): { prev: Neighbor | null; next: Neighbor | null } {
+  const db = getDb();
+  // prev = 发布时间更早的一条；next = 发布时间更晚的一条
+  const prev = db
+    .prepare(
+      `SELECT slug, title FROM news
+       WHERE published_at < (SELECT published_at FROM news WHERE slug = ?)
+       ORDER BY published_at DESC, id DESC LIMIT 1`,
+    )
+    .get(slug) as unknown as Neighbor | undefined;
+  const next = db
+    .prepare(
+      `SELECT slug, title FROM news
+       WHERE published_at > (SELECT published_at FROM news WHERE slug = ?)
+       ORDER BY published_at ASC, id ASC LIMIT 1`,
+    )
+    .get(slug) as unknown as Neighbor | undefined;
+  return { prev: prev ?? null, next: next ?? null };
+}
+
+/* ---------------- 留言 ---------------- */
+
+export function createMessage(input: { name: string; contact: string; content: string }): number {
+  const db = getDb();
+  const result = db
+    .prepare('INSERT INTO messages (name, contact, content) VALUES (?, ?, ?)')
+    .run(input.name, input.contact, input.content);
+  return Number(result.lastInsertRowid);
+}
