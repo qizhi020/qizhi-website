@@ -27,15 +27,25 @@ export function RecruitCTA() {
               </li>
             ))}
           </ul>
-          <a
-            href={monthlyPartner.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-primary shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-          >
-            {monthlyPartner.cta}
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </a>
+          {monthlyPartner.external ? (
+            <a
+              href={monthlyPartner.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-primary shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+            >
+              {monthlyPartner.cta}
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </a>
+          ) : (
+            <Link
+              href={monthlyPartner.url}
+              className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-primary shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+            >
+              {monthlyPartner.cta}
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          )}
           <p className="mt-4 text-xs text-white/70">{siteConfig.donation.note}</p>
         </div>
       </Reveal>

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { HandHeart, Heart, ShieldCheck } from 'lucide-react';
 import { siteConfig } from '@/lib/config';
 import { cn } from '@/lib/utils';
@@ -9,16 +10,41 @@ interface DonationButtonsProps {
   showNote?: boolean;
 }
 
-/** 捐赠入口按钮组：参与月捐 + 立即捐赠（外链合规公募平台） */
+/** 判断是否为外部链接（外部链接用新标签页打开，站内路由用 Link 无刷新跳转） */
+function isExternal(href: string): boolean {
+  return /^https?:\/\//.test(href);
+}
+
+interface DonateLinkProps {
+  href: string;
+  className: string;
+  children: React.ReactNode;
+}
+
+/** 捐赠入口链接：站内路由走 Link 无刷新跳转，外链走新标签页 */
+function DonateLink({ href, className, children }: DonateLinkProps) {
+  if (isExternal(href)) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+}
+
+/** 捐赠入口按钮组：参与月捐 + 立即捐赠 */
 export function DonationButtons({ variant = 'light', className, showNote = true }: DonationButtonsProps) {
   const onDark = variant === 'dark';
   return (
     <div className={cn('flex flex-col items-center gap-3', className)}>
       <div className="flex flex-wrap justify-center gap-3 md:gap-4">
-        <a
+        <DonateLink
           href={siteConfig.donation.monthlyUrl}
-          target="_blank"
-          rel="noopener noreferrer"
           className={cn(
             'inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all md:text-base',
             onDark
@@ -28,11 +54,9 @@ export function DonationButtons({ variant = 'light', className, showNote = true 
         >
           <HandHeart className="h-5 w-5" aria-hidden />
           参与月捐
-        </a>
-        <a
+        </DonateLink>
+        <DonateLink
           href={siteConfig.donation.oneTimeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
           className={cn(
             'inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all md:text-base',
             onDark
@@ -42,7 +66,7 @@ export function DonationButtons({ variant = 'light', className, showNote = true 
         >
           <Heart className="h-5 w-5 fill-current" aria-hidden />
           立即捐赠
-        </a>
+        </DonateLink>
       </div>
       {showNote && (
         <p

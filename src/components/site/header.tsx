@@ -61,26 +61,22 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        {/* 捐赠按钮（外链公募平台） */}
+        {/* 捐赠按钮（站内月捐项目页） */}
         <div className="hidden items-center gap-2.5 md:flex">
-          <a
+          <Link
             href={siteConfig.donation.monthlyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full border border-primary/60 px-4 py-2 text-sm font-medium text-clay transition-colors hover:bg-accent"
           >
             <HandHeart className="h-4 w-4" aria-hidden />
             参与月捐
-          </a>
-          <a
+          </Link>
+          <Link
             href={siteConfig.donation.oneTimeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-clay"
           >
             <Heart className="h-4 w-4 fill-current" aria-hidden />
             立即捐赠
-          </a>
+          </Link>
         </div>
 
         {/* 移动端汉堡按钮 */}
@@ -115,24 +111,22 @@ export function SiteHeader() {
               </Link>
             ))}
             <div className="flex gap-3 pt-3">
-              <a
+              <Link
                 href={siteConfig.donation.monthlyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-primary/60 px-4 py-2.5 text-sm font-medium text-clay"
               >
                 <HandHeart className="h-4 w-4" aria-hidden />
                 参与月捐
-              </a>
-              <a
+              </Link>
+              <Link
                 href={siteConfig.donation.oneTimeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground"
               >
                 <Heart className="h-4 w-4 fill-current" aria-hidden />
                 立即捐赠
-              </a>
+              </Link>
             </div>
             <p className="px-4 pt-2 text-xs text-muted-foreground">{siteConfig.donation.note}</p>
           </nav>

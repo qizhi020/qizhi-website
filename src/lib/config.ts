@@ -101,21 +101,18 @@ export const siteConfig = {
     creditCode: '统一社会信用代码：52440104XXXXXXXXXX', // TODO: 占位，替换为真实代码
   },
 
-  /** 捐赠跳转（站内不做交易，跳合规公募平台） */
+  /**
+   * 捐赠入口跳转地址
+   * 当前统一指向站内月捐项目页（/projects/empower-children），使用 Link 组件站内跳转；
+   * 后续接入公募平台时，替换为 https:// 开头的真实外链即可（组件会自动识别并使用新标签页打开）。
+   */
   donation: {
-    /** 「参与月捐」外链（TODO: 替换为爱德基金会·联劝网真实月捐链接） */
-    monthlyUrl: 'https://example.com/monthly',
-    /** 「立即捐赠 / 一次性捐赠」外链（TODO: 替换为真实捐赠链接） */
-    oneTimeUrl: 'https://example.com/donate',
+    /** 「参与月捐」入口 */
+    monthlyUrl: '/projects/empower-children',
+    /** 「立即捐赠 / 一次性捐赠」入口 */
+    oneTimeUrl: '/projects/empower-children',
     /** 按钮旁的合规说明 */
     note: '善款由具备公开募捐资格的合作基金会接收',
-  },
-
-  /** 首页捐赠数据（可配置，持续更新） */
-  stats: {
-    totalDonation: 3860000, // 历史累计捐赠（元）
-    yearDonation: 528000, // 本年累计捐赠（元）
-    lastMonthDonation: 46800, // 上月累计捐赠（元）
   },
 
   /** 项目成果数据带（可配置，持续更新） */
@@ -140,56 +137,55 @@ export const siteConfig = {
       title: '为儿童成长赋能 · 守护心灵健康',
       subtitle: '让每一个孩子都被看见、被倾听、被关爱',
       ctaText: '参与月捐',
-      ctaHref: 'https://example.com/monthly',
-      external: true,
+      ctaHref: '/projects/empower-children',
     },
     {
       image: '/images/banners/banner-3.jpg',
       title: '护苗计划 · 守护每一次向阳生长',
       subtitle: '微心愿、品格教育、个案管理，陪伴困境儿童健康成长',
       ctaText: '立即捐赠',
-      ctaHref: 'https://example.com/donate',
-      external: true,
+      ctaHref: '/projects/empower-children',
     },
   ] as BannerSlide[],
 
   /**
    * 儿童数字化产品矩阵
-   * 一排彩色入口卡片，外链集中在此配置（当前为占位地址）
+   * 一排彩色入口卡片。当前统一指向站内「儿童数字化赋能」项目页；
+   * 各产品上线后，在此替换为 https:// 开头的真实外链即可（卡片会自动识别并用新标签页打开）。
    */
   digitalProducts: [
     {
       name: '儿童赋能空间站',
       desc: '困境儿童素养与心理成长的线上家园',
-      url: 'https://example.com/space',
+      url: '/projects/digital-empower',
       icon: 'rocket',
       theme: 'orange',
     },
     {
       name: '时间小管家',
       desc: '时间管理素养小游戏，玩出自律好习惯',
-      url: 'https://example.com/time',
+      url: '/projects/digital-empower',
       icon: 'clock',
       theme: 'amber',
     },
     {
       name: '科普小农场',
       desc: '在虚拟农场里上一堂生动的自然科学课',
-      url: 'https://example.com/farm',
+      url: '/projects/digital-empower',
       icon: 'sprout',
       theme: 'green',
     },
     {
       name: '情绪小星球',
       desc: '跟随齐宝和志宝，探索48种情绪的奥秘',
-      url: 'https://example.com/emotion',
+      url: '/projects/digital-empower',
       icon: 'smile',
       theme: 'rose',
     },
     {
       name: '牵手阅读数字化平台',
       desc: '公益书屋的线上延伸，让阅读触手可及',
-      url: 'https://example.com/reading',
+      url: '/projects/digital-empower',
       icon: 'book-open',
       theme: 'yellow',
     },
@@ -201,8 +197,8 @@ export const siteConfig = {
       title: '月捐合伙人',
       desc: '每月一份坚持，做困境儿童成长的长期守护者',
       highlights: ['月捐30元起，随时可取消', '定期收到项目进展反馈', '专属月捐人证书与年报'],
-      url: 'https://example.com/monthly', // TODO: 替换为真实月捐外链
-      external: true,
+      url: '/projects/empower-children', // 指向站内月捐项目页；后续可替换为真实月捐外链
+      external: false,
       cta: '成为月捐合伙人',
     } as RecruitEntry,
     volunteer: {

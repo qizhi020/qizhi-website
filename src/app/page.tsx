@@ -1,4 +1,4 @@
-import { BookOpen, HandHeart, Library, School, Users } from 'lucide-react';
+import { BookOpen, HandHeart, Library, School, ShieldCheck, Users } from 'lucide-react';
 import { ActivityGallery } from '@/components/site/activity-gallery';
 import { BannerCarousel } from '@/components/site/banner-carousel';
 import { CountUp } from '@/components/site/count-up';
@@ -18,32 +18,32 @@ export const dynamic = 'force-dynamic';
 
 const IMPACT_ICONS = [Library, School, Users, BookOpen] as const;
 
-/** 捐赠数据带（历史累计 / 本年累计 / 上月累计） */
+/** 捐赠支持带（CTA + 慈善资质背书） */
 function DonationBand() {
-  const items = [
-    { label: '历史累计捐赠', value: siteConfig.stats.totalDonation },
-    { label: '本年累计捐赠', value: siteConfig.stats.yearDonation },
-    { label: '上月累计捐赠', value: siteConfig.stats.lastMonthDonation },
-  ];
+  const badges = siteConfig.charity.note.split(' · ');
   return (
     <section
       className="bg-gradient-to-r from-primary via-[#e8703a] to-honey text-white"
-      aria-label="捐赠数据"
+      aria-label="捐赠支持"
     >
-      <div className="mx-auto max-w-7xl px-4 py-14 md:px-6">
-        <div className="grid gap-8 text-center md:grid-cols-3 md:gap-6">
-          {items.map((item) => (
-            <div key={item.label} className="flex flex-col items-center">
-              <p className="text-sm font-medium tracking-wide text-white/85">{item.label}</p>
-              <CountUp
-                value={item.value}
-                prefix="¥"
-                className="mt-2 font-serif text-3xl font-bold md:text-4xl"
-              />
-            </div>
+      <div className="mx-auto max-w-7xl px-4 py-14 text-center md:px-6">
+        <h2 className="font-serif text-2xl font-bold md:text-3xl">您的每一份支持，都落到实处</h2>
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-white/90 md:text-base">
+          您的捐赠将用于困境儿童的素养提升、心理健康关爱与乡村公益书屋建设。
+          点击按钮进入月捐项目页，了解资金用途与项目进展。
+        </p>
+        <DonationButtons variant="dark" className="mt-8" />
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5 text-xs text-white/90">
+          {badges.map((badge) => (
+            <span
+              key={badge}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-3 py-1.5 backdrop-blur"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
+              {badge}
+            </span>
           ))}
         </div>
-        <DonationButtons variant="dark" className="mt-10" />
       </div>
     </section>
   );
