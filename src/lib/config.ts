@@ -143,7 +143,7 @@ export const siteConfig = {
     },
     {
       image: '/images/banners/banner-3.jpg',
-      title: '护苗计划 · 守护每一次向阳生长',
+      title: '为儿童成长赋能 · 点亮每一个微心愿',
       subtitle: '微心愿、品格教育、个案管理，陪伴困境儿童健康成长',
       ctaText: '立即捐赠',
       ctaHref: '/projects/empower-children',

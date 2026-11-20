@@ -39,7 +39,7 @@ src/
 ├── lib/
 │   ├── config.ts           # ⭐ 站点全局配置（见下）
 │   ├── db.ts               # SQLite 连接 + 建表 + 轻量迁移（globalThis 缓存防 HMR 重复连接）
-│   ├── seed.ts             # 种子数据（7 个项目 + 13 条新闻，仅空库时写入）
+│   ├── seed.ts             # 种子数据（5 个项目 + 13 条新闻，仅空库时写入）
 │   └── data.ts             # 数据访问层（页面与 API 共用）
 └── scripts/                # gen-images*.mts（配图生成）、reseed.mts（重置种子）
 ```
@@ -60,6 +60,7 @@ Banner 轮播 → 公益头条 → 捐赠数据带（含捐赠按钮）→ 公�
 
 - **改文案/换链接优先改 `src/lib/config.ts`**：月捐/一次性捐赠入口、数字产品入口、招募入口、电话邮箱、备案号、慈善组织资质、成果数据（书屋 46 间为持续更新数据）、轮播图、合作伙伴全部集中在此。
 - **新闻分类即活动花絮 Tab**：固定 5 类「护苗计划 / 齐宝和志宝 / 媒体报道 / 志愿活动 / 关于我们」，顺序由 `config.activityCategories` 决定；新增新闻请使用以上分类。
+- **项目合并**：护苗计划（humiao-plan）、守护儿童心灵健康（mind-care）已升级并入「为儿童成长赋能」（empower-children），种子中不再单列；旧 URL 在 `next.config.ts` 配置 301 到新项目页。新闻分类「护苗计划」保留用于历史活动报道。
 - **公益头条**：news 表 `is_headline = 1`，建议保持 3 条以内；`/api/news?headline=1` 可取。
 - **项目/新闻内容存数据库**：可直接 SQL 更新 `data/qizhi.db`；`npx tsx scripts/reseed.mts` 重置回种子。
 - **正文 content 格式**：纯文本，`## `/`### ` 开头为标题，`- ` 开头为列表项，空行分段，由 `src/components/site/rich-content.tsx` 渲染。

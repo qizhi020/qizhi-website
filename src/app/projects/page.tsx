@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: '公益项目',
   description:
-    '齐志公益核心公益项目：为儿童成长赋能、护苗计划、牵手阅读·齐志公益书屋、守护儿童心灵健康、乐乐箱、齐宝和志宝。',
+    '齐志公益核心公益项目：为儿童成长赋能（含原护苗计划、守护儿童心灵健康）、牵手阅读·齐志公益书屋、乐乐箱、儿童数字化赋能、齐宝和志宝。',
 };
 
 export default function ProjectsPage() {

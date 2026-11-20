@@ -14,6 +14,21 @@ const nextConfig: NextConfig = {
     return config;
   },
   allowedDevOrigins: ['*.dev.coze.site'],
+  // 护苗计划、守护儿童心灵健康已升级并入「为儿童成长赋能」，旧链接 301 到合并后的项目页
+  async redirects() {
+    return [
+      {
+        source: '/projects/humiao-plan',
+        destination: '/projects/empower-children',
+        permanent: true,
+      },
+      {
+        source: '/projects/mind-care',
+        destination: '/projects/empower-children',
+        permanent: true,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
