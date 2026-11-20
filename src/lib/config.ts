@@ -93,7 +93,8 @@ export const siteConfig = {
   address: '广东省广州市越秀区', // TODO: 补充详细办公地址
   phone: '020-8352 6666', // TODO: 占位电话，替换为真实联系电话
   emails: ['pr@qizhi020.com', 'pr@gongyi020.com'], // 机构对外邮箱（双邮箱并列展示）
-  icp: '粤ICP备XXXXXXXX号-1', // TODO: 备案已通过（2026-11-20 管局审核通过），请登录火山引擎备案控制台复制真实备案号替换此占位
+  // 工信部 ICP 备案号：2026-11-19 审核通过（qizhi020.com 服务备案号，主体为粤ICP备14025298号）
+  icp: '粤ICP备14025298号-9',
   icpUrl: 'https://beian.miit.gov.cn/', // 工信部要求：页脚备案号必须链接至备案管理系统
 
   /** 慈善组织资质（页脚展示，占位信息请替换） */
