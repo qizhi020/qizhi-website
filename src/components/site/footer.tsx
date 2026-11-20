@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Heart, Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { siteConfig } from '@/lib/config';
 import { listProjects } from '@/lib/data';
 
@@ -20,14 +20,14 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-2 md:px-6 lg:grid-cols-4">
         {/* 机构信息 */}
         <div>
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Heart className="h-5 w-5 fill-current" aria-hidden />
-            </span>
-            <span className="font-serif text-xl font-bold text-white">
-              {siteConfig.shortName}
-            </span>
-          </div>
+          <Link href="/" className="inline-flex rounded-xl bg-white p-3 shadow-sm" aria-label="齐志公益首页">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/logo.png"
+              alt="齐志社工中心 · www.qizhi020.com"
+              className="h-24 w-auto object-contain"
+            />
+          </Link>
           <p className="mt-4 text-sm leading-relaxed text-[#b9a793]">
             {siteConfig.name}成立于{siteConfig.founded}，是越秀区首家慈善组织，专注困境儿童心理健康成长关爱服务。
           </p>

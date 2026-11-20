@@ -27,9 +27,12 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:h-20 md:px-6">
         {/* Logo */}
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="齐志公益首页">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm md:h-11 md:w-11">
-            <Heart className="h-5 w-5 fill-current md:h-6 md:w-6" aria-hidden />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/logo-mark.png"
+            alt="齐志社工中心标志"
+            className="h-11 w-11 shrink-0 object-contain md:h-12 md:w-12"
+          />
           <span className="flex flex-col leading-tight">
             <span className="font-serif text-xl font-bold text-foreground md:text-2xl">
               {siteConfig.shortName}
