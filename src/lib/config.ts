@@ -100,7 +100,7 @@ export const siteConfig = {
   /** 慈善组织资质（页脚展示，占位信息请替换） */
   charity: {
     note: '广州市越秀区民政局认定慈善组织 · AAA级社会组织 · 公益性捐赠税前扣除资格',
-    creditCode: '统一社会信用代码：52440104XXXXXXXXXX', // TODO: 占位，替换为真实代码
+    creditCode: '统一社会信用代码：52440104088235049H',
   },
 
   /**
