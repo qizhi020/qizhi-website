@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Heart, Mail, MapPin, Phone, QrCode } from 'lucide-react';
+import { Heart, Mail, MapPin, Phone } from 'lucide-react';
 import { siteConfig } from '@/lib/config';
 import { listProjects } from '@/lib/data';
 
@@ -94,11 +94,15 @@ export function SiteFooter() {
               </span>
             </li>
           </ul>
-          {/* 微信公众号二维码占位 */}
+          {/* 微信公众号二维码（真实二维码图片，替换 public/images/wechat-qr.png 即可更新） */}
           <div className="mt-5 flex items-center gap-3">
-            <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-white/95">
-              <QrCode className="h-10 w-10 text-[#8a7968]" aria-hidden />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/wechat-qr.png"
+              alt="齐志公益微信公众号二维码"
+              className="h-24 w-24 rounded-lg bg-white object-contain"
+              loading="lazy"
+            />
             <p className="text-xs leading-relaxed text-[#b9a793]">{siteConfig.wechatNote}</p>
           </div>
         </div>

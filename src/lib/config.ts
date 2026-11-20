@@ -90,9 +90,9 @@ export const siteConfig = {
   siteUrl: resolveSiteUrl(),
 
   /** 联系方式（均可配置） */
-  address: '广东省广州市越秀区', // TODO: 补充详细办公地址
-  phone: '020-8352 6666', // TODO: 占位电话，替换为真实联系电话
-  emails: ['pr@qizhi020.com', 'pr@gongyi020.com'], // 机构对外邮箱（双邮箱并列展示）
+  address: '广东省广州市万福路',
+  phone: '18520081188（微信同号）',
+  emails: ['admin@gzqz.org'], // 机构对外邮箱
   // 工信部 ICP 备案号：2026-11-19 审核通过（qizhi020.com 服务备案号，主体为粤ICP备14025298号）
   icp: '粤ICP备14025298号-9',
   icpUrl: 'https://beian.miit.gov.cn/', // 工信部要求：页脚备案号必须链接至备案管理系统
