@@ -106,8 +106,17 @@ export function SiteFooter() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-2 px-4 py-5 text-center text-xs text-[#8a7968] md:px-6">
+          <p>© {year} {siteConfig.name} 版权所有</p>
+          {/* 工信部要求：备案号置于页面底部中央位置，并链接至备案管理系统供公众查询核对 */}
           <p>
-            © {year} {siteConfig.name} 版权所有 · {siteConfig.icp}
+            <a
+              href={siteConfig.icpUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-[#f2a93b]"
+            >
+              {siteConfig.icp}
+            </a>
           </p>
           <p>{siteConfig.charity.note}</p>
           <p>{siteConfig.charity.creditCode}</p>

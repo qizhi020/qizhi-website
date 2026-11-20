@@ -54,7 +54,8 @@ Banner 轮播 → 公益头条 → 捐赠数据带（含捐赠按钮）→ 公�
 - **独立运行**：应用不依赖任何第三方平台域名，自带 SQLite 数据库（`data/qizhi.db`），单容器/单进程即可运行。
 - **站内链接一律相对路径**；仅 SEO 绝对链接（canonical / OG / JSON-LD）使用 `config.siteUrl`，其取值优先级：`SITE_URL` 环境变量 > `COZE_PROJECT_DOMAIN_DEFAULT` > `https://www.qizhi020.com`。
 - **Nginx 参考配置**：`deploy/nginx.qizhi020.conf.example`（含 HTTPS、裸域 301、反代到 `DEPLOY_RUN_PORT`、静态资源缓存）。
-- **上线 Checklist**：替换 `config.ts` 中的备案号 / 信用代码 / 详细地址 / 真实电话、捐赠与数字产品真实外链；`SITE_URL=https://www.qizhi020.com` 启动。
+- **备案状态**：ICP 备案已于 2026-11-20 通过管局审核（火山引擎接入）。页脚备案号已按工信部要求居中展示并链接 `https://beian.miit.gov.cn/`（`config.icp` / `config.icpUrl`）。**待办**：将 `config.icp` 占位替换为备案控制台中的真实备案号（格式 `粤ICP备XXXXXXXX号-1`）；开通访问后 30 日内完成公安联网备案。
+- **上线 Checklist**：替换 `config.ts` 中的备案号 / 信用代码 / 详细地址 / 真实电话、捐赠与数字产品真实外链；`SITE_URL=https://www.qizhi020.com` 启动。若服务器接入商与备案接入商（火山引擎）不一致，需先在新接入商办理备案接入。
 
 ## 关键约定
 
