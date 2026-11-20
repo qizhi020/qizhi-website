@@ -29,7 +29,7 @@ export function SiteFooter() {
             </span>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-[#b9a793]">
-            {siteConfig.name}成立于{siteConfig.founded}，是越秀区首家慈善组织、AAA级社会组织，专注困境儿童心理健康成长关爱服务。
+            {siteConfig.name}成立于{siteConfig.founded}，是越秀区首家慈善组织，专注困境儿童心理健康成长关爱服务。
           </p>
         </div>
 

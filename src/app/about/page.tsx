@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Award, BadgeCheck, Eye, HandHeart, HeartHandshake, ShieldCheck, Target, User } from 'lucide-react';
+import { BadgeCheck, Eye, HandHeart, HeartHandshake, ShieldCheck, Target, User } from 'lucide-react';
 import { PageHero } from '@/components/site/page-hero';
 import { Reveal } from '@/components/site/reveal';
 import { SectionHeading } from '@/components/site/section-heading';
@@ -8,7 +8,7 @@ import { siteConfig } from '@/lib/config';
 export const metadata: Metadata = {
   title: '关于齐志',
   description:
-    '广州市越秀区齐志社会工作服务中心成立于2014年2月，是越秀区首家慈善组织、AAA级社会组织，专注困境儿童心理健康成长关爱服务。',
+    '广州市越秀区齐志社会工作服务中心成立于2014年2月，是越秀区首家慈善组织，专注困境儿童心理健康成长关爱服务。',
 };
 
 const MISSION_CARDS = [
@@ -33,7 +33,6 @@ const TIMELINE = [
   { year: '2014', event: '机构成立，正式注册为广州市越秀区齐志社会工作服务中心' },
   { year: '2015', event: '发起「牵手阅读·齐志公益书屋」项目，首间公益书屋在山区学校落成' },
   { year: '2020', event: '获广州市越秀区民政局认定为慈善组织，成为越秀区首家慈善组织' },
-  { year: '2021', event: '获评AAA级社会组织，机构规范化建设迈上新台阶' },
   { year: '2022', event: '落地「乐乐箱儿童玩乐发展计划」，服务困境与流动儿童' },
   { year: '2024', event: '公益书屋建成约40间，连续第五年获评广州地区慈善组织荣誉' },
   { year: '2025', event: '素养动画《齐宝和志宝的成长奇遇记》上线，儿童数字化产品矩阵初步成型' },
@@ -42,7 +41,6 @@ const TIMELINE = [
 
 const HONORS = [
   { icon: BadgeCheck, title: '越秀区首家慈善组织', desc: '2020年获广州市越秀区民政局认定' },
-  { icon: Award, title: 'AAA级社会组织', desc: '社会组织等级评估最高等级之一' },
   { icon: ShieldCheck, title: '公益性捐赠税前扣除资格', desc: '捐赠可依法享受税前扣除优惠' },
   { icon: HandHeart, title: '连续五年获评慈善组织荣誉', desc: '广州地区慈善组织相关荣誉' },
 ];
@@ -90,7 +88,7 @@ export default function AboutPage() {
                 </div>
                 <div className="flex gap-3">
                   <dt className="w-20 shrink-0 text-muted-foreground">机构性质</dt>
-                  <dd className="font-medium text-foreground">慈善组织 · AAA级社会组织</dd>
+                  <dd className="font-medium text-foreground">慈善组织 · 民办非企业单位</dd>
                 </div>
                 <div className="flex gap-3">
                   <dt className="w-20 shrink-0 text-muted-foreground">机构地址</dt>
@@ -98,7 +96,7 @@ export default function AboutPage() {
                 </div>
               </dl>
               <div className="mt-6 flex flex-wrap gap-2 border-t border-border pt-5">
-                {['慈善组织', 'AAA级', '税前扣除资格', '连续五年荣誉'].map((tag) => (
+                {['慈善组织', '税前扣除资格', '连续五年荣誉'].map((tag) => (
                   <span
                     key={tag}
                     className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-clay"
@@ -166,7 +164,7 @@ export default function AboutPage() {
               规范运作，值得信赖
             </h2>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {HONORS.map((honor, index) => (
               <Reveal key={honor.title} delay={index * 100}>
                 <div className="h-full rounded-2xl border border-white/10 bg-white/5 p-6 text-center transition-colors hover:border-honey/40">
