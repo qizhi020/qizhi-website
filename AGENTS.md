@@ -42,6 +42,7 @@ src/
 │   ├── seed.ts             # 种子数据（5 个项目 + 13 条新闻，仅空库时写入）
 │   └── data.ts             # 数据访问层（页面与 API 共用）
 └── scripts/                # gen-images*.mts（配图生成）、reseed.mts（重置种子）
+                            # analyze-gongyi-images.mts / import-gongyi-images.mts（广州公益网图片分析与镜像）
 ```
 
 ## 首页板块顺序（门户结构）
@@ -66,4 +67,5 @@ Banner 轮播 → 公益头条 → 捐赠数据带（含捐赠按钮）→ 公�
 - **正文 content 格式**：纯文本，`## `/`### ` 开头为标题，`- ` 开头为列表项，空行分段，由 `src/components/site/rich-content.tsx` 渲染。
 - **新增页面**：使用 `PageHero` 做内页头；需读库的页面加 `export const dynamic = 'force-dynamic'`。
 - **捐赠跳转**：当前统一指向站内月捐项目页 `/projects/empower-children`（Link 无刷新跳转），站内不做交易；后续接入公募平台时在 `config.ts` 替换为 `https://` 外链即可（组件自动识别外链并用新标签页打开）；按钮旁注明善款由具备公开募捐资格的合作基金会接收。
+- **广州公益网图片镜像库**：`public/images/gongyi020/` 已镜像其首页 32 张图片（内容图 `img/block/`、数字产品 LOGO `www/source/plugin/mini_sjdp/logo/`、产品宣传图 `codebuddy/`、模板素材 `www/template/`），`manifest.json` 记录原 URL → 本地路径对照，供后续替换 AI 配图为真实照片时选用；`npx tsx scripts/import-gongyi-images.mts` 可重新镜像。
 - 包管理仅用 pnpm；禁止隐式 any；React 19 不重复 import React。
