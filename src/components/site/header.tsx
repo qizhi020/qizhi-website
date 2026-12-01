@@ -15,7 +15,7 @@ const NAV_ITEMS = [
   { href: '/contact', label: '联系我们' },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ donation = siteConfig.donation }: { donation?: typeof siteConfig.donation }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -67,14 +67,14 @@ export function SiteHeader() {
         {/* 捐赠按钮（站内月捐项目页） */}
         <div className="hidden items-center gap-2.5 md:flex">
           <Link
-            href={siteConfig.donation.monthlyUrl}
+            href={donation.monthlyUrl}
             className="inline-flex items-center gap-1.5 rounded-full border border-primary/60 px-4 py-2 text-sm font-medium text-clay transition-colors hover:bg-accent"
           >
             <HandHeart className="h-4 w-4" aria-hidden />
             参与月捐
           </Link>
           <Link
-            href={siteConfig.donation.oneTimeUrl}
+            href={donation.oneTimeUrl}
             className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-clay"
           >
             <Heart className="h-4 w-4 fill-current" aria-hidden />
@@ -115,7 +115,7 @@ export function SiteHeader() {
             ))}
             <div className="flex gap-3 pt-3">
               <Link
-                href={siteConfig.donation.monthlyUrl}
+                href={donation.monthlyUrl}
                 onClick={() => setMenuOpen(false)}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-primary/60 px-4 py-2.5 text-sm font-medium text-clay"
               >
@@ -123,7 +123,7 @@ export function SiteHeader() {
                 参与月捐
               </Link>
               <Link
-                href={siteConfig.donation.oneTimeUrl}
+                href={donation.oneTimeUrl}
                 onClick={() => setMenuOpen(false)}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground"
               >
@@ -131,7 +131,7 @@ export function SiteHeader() {
                 立即捐赠
               </Link>
             </div>
-            <p className="px-4 pt-2 text-xs text-muted-foreground">{siteConfig.donation.note}</p>
+            <p className="px-4 pt-2 text-xs text-muted-foreground">{donation.note}</p>
           </nav>
         </div>
       )}

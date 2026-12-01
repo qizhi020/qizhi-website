@@ -3,7 +3,9 @@ import { BadgeCheck, Eye, HandHeart, HeartHandshake, ShieldCheck, Target, User }
 import { PageHero } from '@/components/site/page-hero';
 import { Reveal } from '@/components/site/reveal';
 import { SectionHeading } from '@/components/site/section-heading';
-import { siteConfig } from '@/lib/config';
+import { getSiteConfig } from '@/lib/site-settings';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: '关于齐志',
@@ -46,6 +48,7 @@ const HONORS = [
 ];
 
 export default function AboutPage() {
+  const siteConfig = getSiteConfig();
   return (
     <>
       <PageHero

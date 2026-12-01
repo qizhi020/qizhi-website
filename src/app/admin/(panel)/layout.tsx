@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { LayoutDashboard, FolderKanban, Newspaper, Mail, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, Newspaper, Mail, ExternalLink, Settings } from 'lucide-react';
 import { isAdminLoggedIn } from '@/lib/admin-auth';
 import { LogoutButton } from '@/components/admin/logout-button';
 
@@ -11,6 +11,7 @@ const navItems = [
   { href: '/admin/projects', label: '公益项目', icon: FolderKanban },
   { href: '/admin/news', label: '新闻动态', icon: Newspaper },
   { href: '/admin/messages', label: '访客留言', icon: Mail },
+  { href: '/admin/settings', label: '站点设置', icon: Settings },
 ];
 
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {

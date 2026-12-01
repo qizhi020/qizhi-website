@@ -225,10 +225,10 @@ export const siteConfig = {
     { name: '广州东赛汽车用品有限公司' },
     { name: '广州能者国际物流服务有限公司' },
     { name: '广州慧亚数字科技有限公司' },
-  ],
+  ] as { name: string; note?: string }[],
 
   /** 页脚公众号说明 */
   wechatNote: '扫码关注「齐志公益」微信公众号',
-} as const;
+};
 
 export type SiteConfig = typeof siteConfig;

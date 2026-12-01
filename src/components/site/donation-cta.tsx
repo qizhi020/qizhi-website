@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { HandHeart, Heart, ShieldCheck } from 'lucide-react';
-import { siteConfig } from '@/lib/config';
+import { getSiteConfig } from '@/lib/site-settings';
 import { cn } from '@/lib/utils';
 
 interface DonationButtonsProps {
@@ -39,6 +39,7 @@ function DonateLink({ href, className, children }: DonateLinkProps) {
 
 /** 捐赠入口按钮组：参与月捐 + 立即捐赠 */
 export function DonationButtons({ variant = 'light', className, showNote = true }: DonationButtonsProps) {
+  const siteConfig = getSiteConfig();
   const onDark = variant === 'dark';
   return (
     <div className={cn('flex flex-col items-center gap-3', className)}>

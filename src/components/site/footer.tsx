@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Mail, MapPin, Phone } from 'lucide-react';
-import { siteConfig } from '@/lib/config';
+import { getSiteConfig } from '@/lib/site-settings';
 import { listProjects } from '@/lib/data';
 
 const QUICK_LINKS = [
@@ -12,6 +12,7 @@ const QUICK_LINKS = [
 ];
 
 export function SiteFooter() {
+  const siteConfig = getSiteConfig();
   const projects = listProjects({ featured: true }).slice(0, 5);
   const year = new Date().getFullYear();
 

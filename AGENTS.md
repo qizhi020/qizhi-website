@@ -45,6 +45,7 @@ src/
 │   ├── db.ts               # SQLite 连接 + 建表 + 轻量迁移（globalThis 缓存防 HMR 重复连接）
 │   ├── admin-auth.ts       # 后台鉴权：HMAC-SHA256 签名 Cookie（7 天）、登录限速（同 IP 10 分钟 5 次）
 │   ├── admin-api.ts        # 后台 API 共用：ensureAdmin 鉴权 / refreshSite 全站缓存刷新 / 参数解析
+│   ├── site-settings.ts    # 站点设置：settings 表读写 + 默认值合并 + 校验 + getSiteConfig()
 │   ├── seed.ts             # 种子数据（5 个项目 + 13 条新闻，仅空库时写入）
 │   └── data.ts             # 数据访问层（页面与 API 共用）
 └── scripts/                # gen-images*.mts（配图生成）、reseed.mts（重置种子）
@@ -84,5 +85,6 @@ Banner 轮播 → 公益头条 → 捐赠数据带（含捐赠按钮）→ 公�
 - **API**：`POST /api/admin/login|logout`；`POST /api/admin/projects`、`PUT/DELETE /api/admin/projects/[id]`；news 同理；`DELETE /api/admin/messages/[id]`；`POST /api/admin/upload`（multipart `file`，JPG/PNG/WebP/GIF ≤5MB，存 `public/uploads/YYYYMM/` 并返回站内路径）。全部需登录，未登录返回 401。
 - **slug 约定**：创建时必填（`^[a-z0-9][a-z0-9-]{1,80}$`），更新时忽略传入 slug、沿用原值，避免旧链接失效。
 - **运行时目录已 gitignore**：`data/`（SQLite）与 `public/uploads/`（用户上传图）；`git pull` 更新不会覆盖服务器内容与配图。
-- **后台管不到的内容**：轮播图、统计数字、联系方式、合作伙伴、数字产品入口仍在 `src/lib/config.ts`，改后需重新构建发布。
+- **站点设置**：`/admin/settings` 可在线维护联系方式、成果统计数字（impact）、轮播图、捐赠入口与合规说明、慈善资质、ICP 备案号、数字产品、招募入口、合作伙伴；存 SQLite `settings` 表（key='site'，JSON 整体覆盖），`src/lib/site-settings.ts` 负责默认值合并与参数校验，`getSiteConfig()`（React cache 按请求去重）供前台页面/组件读取；`GET/PUT /api/admin/settings` 需登录，保存即 `refreshSite()`。
+- **后台管不到的内容**：机构名称、简介、SEO 文案、活动花絮分类（`activityCategories`）等仍在 `src/lib/config.ts`；`config.ts` 同时作为站点设置的默认值来源，改默认值需重新构建发布。
 - 操作手册：`docs/ADMIN-GUIDE.md`；服务器启用步骤见 `deploy/DEPLOY.md`「内容管理后台」。

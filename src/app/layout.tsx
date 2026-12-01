@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { SiteHeader } from '@/components/site/header';
 import { SiteFooter } from '@/components/site/footer';
 import { siteConfig } from '@/lib/config';
+import { getSiteConfig } from '@/lib/site-settings';
 import './globals.css';
 
 /**
@@ -69,7 +70,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
-        <SiteHeader />
+        <SiteHeader donation={getSiteConfig().donation} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
       </body>

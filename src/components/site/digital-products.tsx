@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, BookOpen, Clock, Rocket, Smile, Sprout } from 'lucide-react';
-import { siteConfig, type DigitalProduct } from '@/lib/config';
+import { type DigitalProduct } from '@/lib/config';
+import { getSiteConfig } from '@/lib/site-settings';
 import { Reveal } from './reveal';
 
 const ICONS: Record<DigitalProduct['icon'], typeof Rocket> = {
@@ -27,6 +28,7 @@ function isExternal(href: string): boolean {
 
 /** 儿童数字化产品矩阵：一排彩色入口卡片（站内路由或外链均可配置） */
 export function DigitalProducts() {
+  const siteConfig = getSiteConfig();
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
       {siteConfig.digitalProducts.map((product, index) => {

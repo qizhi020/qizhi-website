@@ -4,20 +4,25 @@ import { ContactForm } from '@/components/site/contact-form';
 import { PageHero } from '@/components/site/page-hero';
 import { Reveal } from '@/components/site/reveal';
 import { siteConfig } from '@/lib/config';
+import { getSiteConfig } from '@/lib/site-settings';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: '联系我们',
   description: `联系${siteConfig.name}：${siteConfig.address}，期待与您携手同行公益之路。`,
 };
 
-const CONTACT_ITEMS = [
-  { icon: MapPin, label: '机构地址', value: siteConfig.address },
-  { icon: Phone, label: '联系电话', value: siteConfig.phone },
-  { icon: Mail, label: '电子邮箱', value: siteConfig.emails.join(' / ') },
-  { icon: Clock, label: '办公时间', value: '周一至周五 9:00 – 18:00' },
-];
+const OFFICE_HOURS = '周一至周五 9:00 – 18:00';
 
 export default function ContactPage() {
+  const siteConfig = getSiteConfig();
+  const CONTACT_ITEMS = [
+    { icon: MapPin, label: '机构地址', value: siteConfig.address },
+    { icon: Phone, label: '联系电话', value: siteConfig.phone },
+    { icon: Mail, label: '电子邮箱', value: siteConfig.emails.join(' / ') },
+    { icon: Clock, label: '办公时间', value: OFFICE_HOURS },
+  ];
   return (
     <>
       <PageHero

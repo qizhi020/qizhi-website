@@ -11,7 +11,7 @@ import { ProjectCard } from '@/components/site/project-card';
 import { RecruitCTA } from '@/components/site/recruit-cta';
 import { Reveal } from '@/components/site/reveal';
 import { SectionHeading } from '@/components/site/section-heading';
-import { siteConfig } from '@/lib/config';
+import { getSiteConfig } from '@/lib/site-settings';
 import { getNewsCategories, listHeadlineNews, listLatestNews, listProjects } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +20,7 @@ const IMPACT_ICONS = [Library, School, Users, BookOpen] as const;
 
 /** 捐赠支持带（CTA + 慈善资质背书） */
 function DonationBand() {
+  const siteConfig = getSiteConfig();
   const badges = siteConfig.charity.note.split(' · ');
   return (
     <section
@@ -51,6 +52,7 @@ function DonationBand() {
 
 /** 项目成果数据带 */
 function ImpactBand() {
+  const siteConfig = getSiteConfig();
   return (
     <section className="bg-deep text-white" aria-label="项目成果">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-14 md:grid-cols-4 md:px-6">
@@ -81,6 +83,7 @@ function ImpactBand() {
 }
 
 export default function HomePage() {
+  const siteConfig = getSiteConfig();
   const projects = listProjects({ featured: true });
   const headlines = listHeadlineNews(3);
   const latestNews = listLatestNews(6);

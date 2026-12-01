@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, HandHeart, Users } from 'lucide-react';
-import { siteConfig } from '@/lib/config';
+import { getSiteConfig } from '@/lib/site-settings';
 import { Reveal } from './reveal';
 
 /** 月捐合伙人 / 志愿者招募入口卡片 */
 export function RecruitCTA() {
+  const siteConfig = getSiteConfig();
   const { monthlyPartner, volunteer } = siteConfig.recruit;
 
   return (

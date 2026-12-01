@@ -42,6 +42,10 @@ function initSchema(db: DatabaseSync): void {
       content TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
     );
+    CREATE TABLE IF NOT EXISTS settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
   `);
 
   // 轻量迁移：为早期版本 news 表补充 is_headline 列
