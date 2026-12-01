@@ -56,6 +56,35 @@ journalctl -u qizhi020 -n 50       # 排查应用日志
 - **数据库**：`/opt/qizhi-website/data/qizhi.db`（SQLite，含项目/新闻/留言），建议定期备份；若需恢复种子内容执行 `npx tsx scripts/reseed.mts`（会清空项目与新闻，保留留言）
 - **证书续期**：certbot.timer 自动续期，无需干预
 
+## 内容管理后台（/admin）
+
+日常发布/修改内容**无需改代码**：浏览器打开 `https://www.qizhi020.com/admin`，登录后可管理公益项目、新闻动态（含公益头条）、配图上传和访客留言，保存后前台立即更新。操作手册见 `docs/ADMIN-GUIDE.md`。
+
+**首次启用必须修改默认密码**（默认 `Qizhi@2026` 仅供本地测试）：
+
+```bash
+# 生成随机密钥，并编辑 systemd 配置
+openssl rand -hex 32
+systemctl edit qizhi020
+```
+
+在打开的编辑器中写入（替换为你自己的强密码与刚生成的密钥）：
+
+```ini
+[Service]
+Environment=ADMIN_PASSWORD=你的强密码
+Environment=ADMIN_SECRET=上一步生成的64位随机串
+```
+
+然后重启并验证：
+
+```bash
+systemctl restart qizhi020
+curl -I https://www.qizhi020.com/admin/login   # 200
+```
+
+注意：`data/qizhi.db` 与 `public/uploads/` 均在服务器本地且已被 gitignore，`deploy/update.sh` 更新代码不会清空已发布内容和上传图片；备份时请同时备份这两个目录。
+
 ## 备案提醒
 
 - ICP 备案（粤ICP备14025298号-9）已通过；若本服务器接入商与备案接入商（火山引擎）不一致，需先在新接入商办理**备案接入**，否则 80/443 可能被拦截。

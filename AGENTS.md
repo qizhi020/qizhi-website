@@ -27,8 +27,12 @@ npx tsx scripts/reseed.mts  # 重置数据库并重新灌入种子（会清空 p
 src/
 ├── app/                    # 页面：首页、about、projects、news、contact
 │   ├── api/                # 服务端 API：projects / news（支持 headline=1）/ contact
+│   │   └── admin/          # 后台 API：login/logout、projects、news、messages/[id]、upload
+│   ├── admin/              # 内容管理后台：login 页 + (panel) 路由组（仪表盘/项目/新闻/留言）
 │   ├── projects/[slug]/    # 项目详情（动态路由）
 │   └── news/[slug]/        # 新闻详情（动态路由）
+├── components/admin/       # 后台组件：login-form / logout-button / delete-button /
+│                           # cover-image-field（上传+预览）/ project-form / news-form
 ├── components/site/        # 站点组件
 │   ├── header.tsx / footer.tsx / banner-carousel.tsx / count-up.tsx / reveal.tsx
 │   ├── headline-news.tsx   # 公益头条（1 大 2 小，取 is_headline=1 的新闻）
@@ -39,6 +43,8 @@ src/
 ├── lib/
 │   ├── config.ts           # ⭐ 站点全局配置（见下）
 │   ├── db.ts               # SQLite 连接 + 建表 + 轻量迁移（globalThis 缓存防 HMR 重复连接）
+│   ├── admin-auth.ts       # 后台鉴权：HMAC-SHA256 签名 Cookie（7 天）、登录限速（同 IP 10 分钟 5 次）
+│   ├── admin-api.ts        # 后台 API 共用：ensureAdmin 鉴权 / refreshSite 全站缓存刷新 / 参数解析
 │   ├── seed.ts             # 种子数据（5 个项目 + 13 条新闻，仅空库时写入）
 │   └── data.ts             # 数据访问层（页面与 API 共用）
 └── scripts/                # gen-images*.mts（配图生成）、reseed.mts（重置种子）
@@ -69,3 +75,14 @@ Banner 轮播 → 公益头条 → 捐赠数据带（含捐赠按钮）→ 公�
 - **捐赠跳转**：当前统一指向站内月捐项目页 `/projects/empower-children`（Link 无刷新跳转），站内不做交易；后续接入公募平台时在 `config.ts` 替换为 `https://` 外链即可（组件自动识别外链并用新标签页打开）；按钮旁注明善款由具备公开募捐资格的合作基金会接收。
 - **广州公益网图片镜像库**：`public/images/gongyi020/` 已镜像其首页 32 张图片（内容图 `img/block/`、数字产品 LOGO `www/source/plugin/mini_sjdp/logo/`、产品宣传图 `codebuddy/`、模板素材 `www/template/`），`manifest.json` 记录原 URL → 本地路径对照，供后续替换 AI 配图为真实照片时选用；`npx tsx scripts/import-gongyi-images.mts` 可重新镜像。
 - 包管理仅用 pnpm；禁止隐式 any；React 19 不重复 import React。
+
+## 内容管理后台（/admin）
+
+- **入口**：`/admin/login`（noindex）；`/admin/(panel)/layout.tsx` 用 `await isAdminLoggedIn()` 守卫，未登录 307 到登录页。
+- **账号**：单管理员密码，取环境变量 `ADMIN_PASSWORD`（默认 `Qizhi@2026`，生产必须修改）；会话签名密钥取 `ADMIN_SECRET`（缺省回退密码）。Cookie `qz_admin`：HttpOnly + SameSite=Lax + HTTPS 下 Secure，7 天有效。
+- **保存即发布**：所有写操作调用 `refreshSite()`（`revalidatePath('/', 'layout')`），前台立即更新，无需重启。
+- **API**：`POST /api/admin/login|logout`；`POST /api/admin/projects`、`PUT/DELETE /api/admin/projects/[id]`；news 同理；`DELETE /api/admin/messages/[id]`；`POST /api/admin/upload`（multipart `file`，JPG/PNG/WebP/GIF ≤5MB，存 `public/uploads/YYYYMM/` 并返回站内路径）。全部需登录，未登录返回 401。
+- **slug 约定**：创建时必填（`^[a-z0-9][a-z0-9-]{1,80}$`），更新时忽略传入 slug、沿用原值，避免旧链接失效。
+- **运行时目录已 gitignore**：`data/`（SQLite）与 `public/uploads/`（用户上传图）；`git pull` 更新不会覆盖服务器内容与配图。
+- **后台管不到的内容**：轮播图、统计数字、联系方式、合作伙伴、数字产品入口仍在 `src/lib/config.ts`，改后需重新构建发布。
+- 操作手册：`docs/ADMIN-GUIDE.md`；服务器启用步骤见 `deploy/DEPLOY.md`「内容管理后台」。

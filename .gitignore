@@ -53,6 +53,10 @@ output.log
 *.log.*
 logs/
 
+# 运行时数据（不上传仓库）
+data/
+public/uploads/
+
 # 视频文件
 *.mp4
 *.avi

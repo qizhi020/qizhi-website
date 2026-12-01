@@ -162,3 +162,101 @@ export function createMessage(input: { name: string; contact: string; content: s
     .run(input.name, input.contact, input.content);
   return Number(result.lastInsertRowid);
 }
+
+/* ---------------- 后台管理 CRUD ---------------- */
+
+export interface ProjectInput {
+  slug: string;
+  title: string;
+  category: string;
+  summary: string;
+  content: string;
+  cover_image: string;
+  is_featured: number;
+  sort_order: number;
+}
+
+export interface NewsInput {
+  slug: string;
+  title: string;
+  category: string;
+  summary: string;
+  content: string;
+  cover_image: string;
+  is_headline: number;
+  published_at: string;
+}
+
+export interface Message {
+  id: number;
+  name: string;
+  contact: string;
+  content: string;
+  created_at: string;
+}
+
+export function getProjectById(id: number): Project | null {
+  const row = getDb().prepare('SELECT * FROM projects WHERE id = ?').get(id);
+  return (row as unknown as Project) ?? null;
+}
+
+export function createProject(input: ProjectInput): number {
+  const result = getDb()
+    .prepare(
+      `INSERT INTO projects (slug, title, category, summary, content, cover_image, is_featured, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(input.slug, input.title, input.category, input.summary, input.content, input.cover_image, input.is_featured, input.sort_order);
+  return Number(result.lastInsertRowid);
+}
+
+export function updateProject(id: number, input: ProjectInput): void {
+  getDb()
+    .prepare(
+      `UPDATE projects SET title = ?, category = ?, summary = ?, content = ?, cover_image = ?, is_featured = ?, sort_order = ?
+       WHERE id = ?`,
+    )
+    .run(input.title, input.category, input.summary, input.content, input.cover_image, input.is_featured, input.sort_order, id);
+}
+
+export function deleteProject(id: number): void {
+  getDb().prepare('DELETE FROM projects WHERE id = ?').run(id);
+}
+
+export function getNewsById(id: number): NewsItem | null {
+  const row = getDb().prepare('SELECT * FROM news WHERE id = ?').get(id);
+  return (row as unknown as NewsItem) ?? null;
+}
+
+export function createNews(input: NewsInput): number {
+  const result = getDb()
+    .prepare(
+      `INSERT INTO news (slug, title, category, summary, content, cover_image, is_headline, published_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(input.slug, input.title, input.category, input.summary, input.content, input.cover_image, input.is_headline, input.published_at);
+  return Number(result.lastInsertRowid);
+}
+
+export function updateNews(id: number, input: NewsInput): void {
+  getDb()
+    .prepare(
+      `UPDATE news SET title = ?, category = ?, summary = ?, content = ?, cover_image = ?, is_headline = ?, published_at = ?
+       WHERE id = ?`,
+    )
+    .run(input.title, input.category, input.summary, input.content, input.cover_image, input.is_headline, input.published_at, id);
+}
+
+export function deleteNews(id: number): void {
+  getDb().prepare('DELETE FROM news WHERE id = ?').run(id);
+}
+
+export function listMessages(limit = 200): Message[] {
+  return getDb()
+    .prepare('SELECT * FROM messages ORDER BY id DESC LIMIT ?')
+    .all(limit) as unknown as Message[];
+}
+
+export function deleteMessage(id: number): void {
+  getDb().prepare('DELETE FROM messages WHERE id = ?').run(id);
+}
