@@ -50,6 +50,7 @@ src/
 │   └── data.ts             # 数据访问层（页面与 API 共用）
 └── scripts/                # gen-images*.mts（配图生成）、reseed.mts（重置种子）
                             # analyze-gongyi-images.mts / import-gongyi-images.mts（广州公益网图片分析与镜像）
+                            # export-gongyi-content.mts / import-gongyi-content.mts（广州公益网内容打包迁移）
 ```
 
 ## 首页板块顺序（门户结构）
@@ -71,10 +72,11 @@ Banner 轮播 → 公益头条 → 捐赠数据带（含捐赠按钮）→ 公�
 - **项目合并**：护苗计划（humiao-plan）、守护儿童心灵健康（mind-care）已升级并入「为儿童成长赋能」（empower-children），种子中不再单列；旧 URL 在 `next.config.ts` 配置 301 到新项目页。新闻分类「护苗计划」保留用于历史活动报道。
 - **公益头条**：news 表 `is_headline = 1`，建议保持 3 条以内；`/api/news?headline=1` 可取。
 - **项目/新闻内容存数据库**：可直接 SQL 更新 `data/qizhi.db`；`npx tsx scripts/reseed.mts` 重置回种子。
-- **正文 content 格式**：纯文本，`## `/`### ` 开头为标题，`- ` 开头为列表项，空行分段，由 `src/components/site/rich-content.tsx` 渲染。
+- **正文 content 格式**：纯文本，`## `/`### ` 开头为标题，`- ` 开头为列表项，`![说明](/images/...)` 为站内图片，空行分段，由 `src/components/site/rich-content.tsx` 渲染。
 - **新增页面**：使用 `PageHero` 做内页头；需读库的页面加 `export const dynamic = 'force-dynamic'`。
 - **捐赠跳转**：当前统一指向站内月捐项目页 `/projects/empower-children`（Link 无刷新跳转），站内不做交易；后续接入公募平台时在 `config.ts` 替换为 `https://` 外链即可（组件自动识别外链并用新标签页打开）；按钮旁注明善款由具备公开募捐资格的合作基金会接收。
-- **广州公益网图片镜像库**：`public/images/gongyi020/` 已镜像其首页 32 张图片（内容图 `img/block/`、数字产品 LOGO `www/source/plugin/mini_sjdp/logo/`、产品宣传图 `codebuddy/`、模板素材 `www/template/`），`manifest.json` 记录原 URL → 本地路径对照，供后续替换 AI 配图为真实照片时选用；`npx tsx scripts/import-gongyi-images.mts` 可重新镜像。
+- **广州公益网图片镜像库**：`public/images/gongyi020/` 已镜像其首页 32 张图片，`manifest.json` 记录原 URL → 本地路径对照；`npx tsx scripts/import-gongyi-images.mts` 可重新镜像。
+- **广州公益网内容迁移**：`npx tsx scripts/export-gongyi-content.mts` 抓取公开帖子首楼正文+配图并打包 zip（`exports/`，已 gitignore）；`npx tsx scripts/import-gongyi-content.mts` 预览、`--apply` 正式导入 news 表，slug 固定 `gongyi-<tid>` 自动去重，图片落盘 `public/images/gongyi020/content/`；详见 `docs/GONGYI-MIGRATION.md`。
 - 包管理仅用 pnpm；禁止隐式 any；React 19 不重复 import React。
 
 ## 内容管理后台（/admin）

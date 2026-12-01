@@ -1,9 +1,11 @@
 import type { ReactElement } from 'react';
+import Image from 'next/image';
 
 /**
  * 富文本渲染器：解析数据库中的轻量标记文本
  * - `## 标题` → h2；`### 标题` → h3
  * - 连续 `- ` 开头行 → 无序列表
+ * - `![说明](/images/...)` → 站内图片
  * - 其余行 → 段落
  */
 export function RichContent({ content }: { content: string }) {
@@ -33,7 +35,20 @@ export function RichContent({ content }: { content: string }) {
       flushList();
       return;
     }
-    if (text.startsWith('### ')) {
+    const imageMatch = /^!\[(.*?)\]\((\/[^)\s]+)\)$/.exec(text);
+    if (imageMatch) {
+      flushList();
+      blocks.push(
+        <Image
+          key={`img-${index}`}
+          src={imageMatch[2]}
+          alt={imageMatch[1] || '文章配图'}
+          width={1000}
+          height={660}
+          className="h-auto w-full rounded-xl border border-border/60 object-cover"
+        />,
+      );
+    } else if (text.startsWith('### ')) {
       flushList();
       blocks.push(
         <h3

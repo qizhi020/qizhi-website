@@ -57,6 +57,9 @@ logs/
 data/
 public/uploads/
 
+# 内容迁移导出的压缩包（含第三方内容，不入库）
+exports/
+
 # 视频文件
 *.mp4
 *.avi
