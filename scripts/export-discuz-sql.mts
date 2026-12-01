@@ -169,11 +169,14 @@ function bbcodeToContent(message: string, attachments: Map<number, AttachmentInf
     text = text.replace(/\[quote\][\s\S]*?\[\/quote\]/gi, '');
   }
   // 附件标签
+  // Discuz forum_attachment 的 attachment 通常只存 202611/25/xxx.jpg，实际文件位于 forum/ 子目录。
   text = text.replace(/\[attach\](\d+)\[\/attach\]/gi, (_m, id: string) => {
     const att = attachments.get(Number(id));
     if (!att) return '';
     if (!att.isImage) { skippedFiles.push(att.filename || att.path); return ''; }
-    return pushImage(IMAGE_BASE + att.path);
+    const attachmentPath = att.path.replace(/^\/+/, '');
+    const sourcePath = attachmentPath.startsWith('forum/') ? attachmentPath : `forum/${attachmentPath}`;
+    return pushImage(IMAGE_BASE + sourcePath);
   });
   // 外链图片
   text = text.replace(/\[img(?:=[^\]]*)?\]([^[]+?)\[\/img\]/gi, (_m, url: string) => pushImage(decodeEntities(url.trim())));

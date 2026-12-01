@@ -94,15 +94,15 @@ cd /opt/qizhi-website
 # 预览全部候选，不写库、不下载图片
 npx tsx scripts/import-gongyi-content.mts --zip exports/discuz-content.zip
 
-# 正式导入前备份 SQLite
-node -e "const{DatabaseSync}=require('node:sqlite');const db=new DatabaseSync('data/qizhi.db');db.exec(\"VACUUM INTO 'data/qizhi.before-gongyi.db'\");db.close();"
+# 正式导入前备份 SQLite（每次生成带时间戳的新文件，不会覆盖已有备份）
+node -e "const{DatabaseSync}=require('node:sqlite');const db=new DatabaseSync('data/qizhi.db');const out='data/qizhi.before-gongyi-'+new Date().toISOString().replace(/[:.]/g,'-')+'.db';db.exec(\"VACUUM INTO '\"+out+\"'\");console.log('已备份到 '+out);db.close();"
 
 # 每批新增 100 篇并下载对应图片；可重复执行直到没有新增
 npx tsx scripts/import-gongyi-content.mts --zip exports/discuz-content.zip --limit 100 --apply
 ```
 
 - slug 统一为 `gongyi-<tid>`，已存在自动跳过；已存在文章不占 `--limit` 批次额度，因此同一个大包可反复分批导入。
-- 图片按原 URL 下载到 `public/images/gongyi020/content/<tid>/`，无需上传原站 38GB 全部附件。单张图片超过 25MB 或下载 25 秒超时则跳过。
+- 图片按原 URL 下载到 `public/images/gongyi020/content/<tid>/`，无需上传原站 38GB 全部附件。单张图片超过 25MB 或单次下载 25 秒超时则跳过；网络错误、429 和 5xx 最多尝试 3 次，请求间隔 500ms，降低源站压力。
 - 下载失败的正文图片行会自动移除；封面回退到该文已成功下载的首张图，再没有则使用 `/images/news/news-1.jpg`，避免裂图。若只是源站临时故障，删除对应的 `gongyi-<tid>` 文章后再导入即可重试；直接重复导入会跳过已存在文章。
 - 栏目名与齐志固定分类一致时自动沿用「护苗计划 / 齐宝和志宝 / 媒体报道 / 志愿活动 / 关于我们」；其余进入默认分类「志愿活动」，可用 `--category 媒体报道` 修改默认归类。
 - 导入后前台立即可见；进入后台 `/admin`「新闻动态」可调整标题、分类、日期、封面或设为头条。
@@ -152,4 +152,4 @@ node -e "const {DatabaseSync}=require('node:sqlite');const db=new DatabaseSync('
 rm -rf public/images/gongyi020/content
 ```
 
-如已按上方步骤制作 `data/qizhi.before-gongyi.db`，也可以在停止网站服务后用它恢复整个数据库；恢复前请另行保存当前数据库，避免丢失迁移后新发布的齐志内容。
+如已按上方步骤制作带时间戳的 `data/qizhi.before-gongyi-*.db`，也可以在停止网站服务后选择对应备份恢复整个数据库；恢复前请另行保存当前数据库，避免丢失迁移后新发布的齐志内容。

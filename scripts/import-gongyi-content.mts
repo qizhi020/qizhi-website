@@ -38,6 +38,41 @@ const fallbackCategory = getArg('category', '志愿活动');
 const limit = Number(getArg('limit', '0'));
 
 const categories: readonly string[] = ['护苗计划', '齐宝和志宝', '媒体报道', '志愿活动', '关于我们'];
+const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** 顺序下载并限速；网络错误、429 和 5xx 最多尝试 3 次，404/403 等明确错误不反复请求。 */
+async function downloadImage(url: string): Promise<Uint8Array> {
+  let lastError = new Error('图片下载失败');
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let res: Response | null = null;
+    try {
+      res = await fetch(url, {
+        headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://www.gongyi020.com/' },
+        signal: AbortSignal.timeout(25000),
+      });
+    } catch (e) {
+      lastError = e as Error;
+    }
+    if (!res) {
+      if (attempt < 2) { await delay(1200 * (attempt + 1)); continue; }
+      break;
+    }
+    if (!res.ok) {
+      lastError = new Error(`HTTP ${res.status}`);
+      if ((res.status === 429 || res.status >= 500) && attempt < 2) {
+        await delay(1200 * (attempt + 1));
+        continue;
+      }
+      break;
+    }
+    const len = Number(res.headers.get('content-length') || 0);
+    if (len > 25 * 1024 * 1024) { lastError = new Error('超过 25MB，跳过'); break; }
+    const bin = new Uint8Array(await res.arrayBuffer());
+    if (bin.length > 25 * 1024 * 1024) { lastError = new Error('超过 25MB，跳过'); break; }
+    return bin;
+  }
+  throw lastError;
+}
 
 const entries = unzipSync(await readFile(zipPath));
 const articleKeys = Object.keys(entries)
@@ -83,19 +118,8 @@ for (const key of articleKeys) {
     const saved = new Set<string>();
     for (const img of article.images) {
       try {
-        let bin = img.file ? entries[img.file] : undefined;
-        if (!bin && img.source) {
-          const res = await fetch(img.source, {
-            headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://www.gongyi020.com/' },
-            signal: AbortSignal.timeout(25000),
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const len = Number(res.headers.get('content-length') || 0);
-          if (len > 25 * 1024 * 1024) throw new Error('超过 25MB，跳过');
-          bin = new Uint8Array(await res.arrayBuffer());
-          if (bin.length > 25 * 1024 * 1024) throw new Error('超过 25MB，跳过');
-          await new Promise((r) => setTimeout(r, 150));
-        }
+        let bin: Uint8Array | undefined = img.file ? entries[img.file] : undefined;
+        if (!bin && img.source) bin = await downloadImage(img.source);
         if (!bin || !bin.length) continue;
         const dest = path.resolve('public' + img.publicPath);
         await mkdir(path.dirname(dest), { recursive: true });
@@ -104,6 +128,8 @@ for (const key of articleKeys) {
         imageCount++;
       } catch (e) {
         console.log(`   图片失败 ${img.source || img.file}: ${(e as Error).message}`);
+      } finally {
+        if (img.source) await delay(500);
       }
     }
     const cover = saved.has(article.coverImage)
