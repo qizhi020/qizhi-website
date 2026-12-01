@@ -18,15 +18,13 @@
 通过 ECS 控制台「远程连接」或本地 `ssh root@101.96.226.251` 登录（Ubuntu/Debian，root 身份），执行：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qizhi020/qizhi-website/main/deploy/setup-server.sh -o /tmp/setup-server.sh
-bash /tmp/setup-server.sh
+apt-get update -y && apt-get install -y git curl
+git clone https://github.com/qizhi020/qizhi-website.git /opt/qizhi-website
+bash /opt/qizhi-website/deploy/setup-server.sh
 ```
 
-> **若第一条返回 404**：说明仓库为私有（raw 地址不允许匿名下载）。两种解决方式任选：
-> 1. 将仓库改为公开：GitHub 仓库 → Settings → General → 底部 Danger Zone → Change visibility → Make public（仓库无密钥等敏感信息，可安全公开）；
-> 2. 保持私有：在 GitHub 创建只读 Personal Access Token，然后执行
->    `curl -fsSL -H "Authorization: Bearer <你的Token>" https://raw.githubusercontent.com/qizhi020/qizhi-website/main/deploy/setup-server.sh -o /tmp/setup-server.sh`，
->    并在脚本执行前手动用 Token 克隆代码：`git clone https://<你的Token>@github.com/qizhi020/qizhi-website.git /opt/qizhi-website`。
+> 说明：不推荐用 `raw.githubusercontent.com` 下载脚本（国内服务器访问该域名常不稳定）。以上先克隆仓库再执行本地脚本的方式最可靠，脚本内检测到代码已存在会直接复用。
+> 若服务器访问 github.com 也不畅，可在本地电脑 `git clone` 后用 scp 上传，或在控制台「文件管理」上传代码压缩包到 `/opt/qizhi-website` 并解压。
 
 脚本自动完成：安装 Nginx/Git/Certbot → Node.js 24 + pnpm → 克隆代码到 `/opt/qizhi-website` → 构建 → systemd 服务 `qizhi020` 常驻 → Nginx HTTP 反代。
 
