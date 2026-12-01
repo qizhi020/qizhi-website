@@ -55,6 +55,8 @@ export function getDb(): DatabaseSync {
   if (!globalForDb.__qizhiDb) {
     fs.mkdirSync(DB_DIR, { recursive: true });
     const db = new DatabaseSync(DB_PATH);
+    // 生产构建时多个 worker 进程会并发初始化数据库，等待其它进程释放写锁，避免 database is locked (SQLITE_BUSY)
+    db.exec('PRAGMA busy_timeout = 15000;');
     db.exec('PRAGMA journal_mode = WAL;');
     initSchema(db);
     seedIfEmpty(db);

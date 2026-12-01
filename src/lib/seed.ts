@@ -417,7 +417,7 @@ export function seedIfEmpty(db: DatabaseSync): void {
   };
   if (projectCount.c === 0) {
     const insert = db.prepare(
-      `INSERT INTO projects (slug, title, category, summary, content, cover_image, is_featured, sort_order)
+      `INSERT OR IGNORE INTO projects (slug, title, category, summary, content, cover_image, is_featured, sort_order)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     );
     for (const p of projects) {
@@ -429,7 +429,7 @@ export function seedIfEmpty(db: DatabaseSync): void {
   const newsCount = db.prepare('SELECT COUNT(*) AS c FROM news').get() as unknown as { c: number };
   if (newsCount.c === 0) {
     const insert = db.prepare(
-      `INSERT INTO news (slug, title, category, summary, content, cover_image, is_headline, published_at)
+      `INSERT OR IGNORE INTO news (slug, title, category, summary, content, cover_image, is_headline, published_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     );
     for (const n of news) {
