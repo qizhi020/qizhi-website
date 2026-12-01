@@ -103,10 +103,57 @@ npx tsx scripts/import-gongyi-content.mts --zip exports/discuz-content.zip --lim
 
 - slug 统一为 `gongyi-<tid>`，已存在自动跳过；已存在文章不占 `--limit` 批次额度，因此同一个大包可反复分批导入。
 - 图片按原 URL 下载到 `public/images/gongyi020/content/<tid>/`，无需上传原站 38GB 全部附件。单张图片超过 25MB 或单次下载 25 秒超时则跳过；网络错误、429 和 5xx 最多尝试 3 次，请求间隔 500ms，降低源站压力。
+- 如原服务器仍保留附件文件，可用 `--attachments` 指定本地附件根目录，已上传文件直接读取、不等待也不联网，只有本地缺失时才回原 URL 下载，详见下一节。
 - 下载失败的正文图片行会自动移除；封面回退到该文已成功下载的首张图，再没有则使用 `/images/news/news-1.jpg`，避免裂图。若只是源站临时故障，删除对应的 `gongyi-<tid>` 文章后再导入即可重试；直接重复导入会跳过已存在文章。
 - 栏目名与齐志固定分类一致时自动沿用「护苗计划 / 齐宝和志宝 / 媒体报道 / 志愿活动 / 关于我们」；其余进入默认分类「志愿活动」，可用 `--category 媒体报道` 修改默认归类。
 - 导入后前台立即可见；进入后台 `/admin`「新闻动态」可调整标题、分类、日期、封面或设为头条。
 - 内容包与数据库备份均在 gitignore 的 `exports/`、`data/` 下，不会进入版本库。
+
+### 6. 原站附件分批上传后本地导入（大量图片时推荐）
+
+联网导入需要逐张请求原站；如果能在原服务器文件管理器中看到 `data/attachment/forum/`，按月份打包再上传通常更快，也能避开源站网页 404、限流和连接超时。**不需要打包全部 38GB**，先处理当前批次涉及的月份即可。
+
+在原服务器将实际网站目录下的附件按月份打包（目录路径以宝塔实际网站根目录为准）：
+
+```bash
+cd /www/wwwroot/广州公益网实际网站目录/data/attachment
+tar -czf /tmp/gongyi-forum-202608.tar.gz forum/202608
+# 需要其他月份时继续打包，例如：
+tar -czf /tmp/gongyi-forum-202607.tar.gz forum/202607
+```
+
+把压缩包上传到齐志服务器 `/tmp/`，然后在齐志服务器解压到同一个附件根目录。不同月份可以先后解压，目录会自动合并：
+
+```bash
+mkdir -p /opt/gongyi-attachments
+tar -xzf /tmp/gongyi-forum-202608.tar.gz -C /opt/gongyi-attachments
+tar -xzf /tmp/gongyi-forum-202607.tar.gz -C /opt/gongyi-attachments
+```
+
+解压后应保持以下结构，不要把 `202608` 直接放在根目录，也不要多套一层 `data/attachment/`：
+
+```text
+/opt/gongyi-attachments/
+└── forum/
+    ├── 202607/
+    └── 202608/
+```
+
+导入时增加 `--attachments`：
+
+```bash
+cd /opt/qizhi-website
+npx tsx scripts/import-gongyi-content.mts \
+  --zip exports/discuz-content.zip \
+  --attachments /opt/gongyi-attachments \
+  --limit 100 \
+  --apply
+```
+
+- 仅映射 `gongyi020.com` / `www.gongyi020.com` 的 `/data/attachment/` 图片；外部图床仍按原 URL 下载。
+- 本地文件命中时不限速、不发送网络请求；本地缺失才联网，结束时会分别显示「本地附件 / 联网下载」数量。
+- 单个本地文件同样要求非空且不超过 25MB；路径会限制在指定附件根目录内。
+- 已存在的 `gongyi-*` 文章仍会跳过。若为已导入文章补图，需要先按「回滚」一节删除**准备重建的迁移文章**及旧内容图片，再用相同内容包和 `--attachments` 重新导入；不要直接重复导入。
 
 ## 方式二：网页抓取（没有数据库备份时）
 

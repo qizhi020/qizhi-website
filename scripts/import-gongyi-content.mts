@@ -9,8 +9,9 @@
  *   npx tsx scripts/import-gongyi-content.mts                          # 预览，不写库
  *   npx tsx scripts/import-gongyi-content.mts --apply                  # 正式导入
  *   npx tsx scripts/import-gongyi-content.mts --zip /tmp/pack.zip --category 志愿活动 --apply
+ *   npx tsx scripts/import-gongyi-content.mts --attachments /opt/gongyi-attachments --apply
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { unzipSync, strFromU8 } from 'fflate';
@@ -34,11 +35,55 @@ const getArg = (name: string, fallback: string): string => {
 };
 const apply = argv.includes('--apply');
 const zipPath = path.resolve(getArg('zip', 'exports/gongyi020-content.zip'));
+const attachmentsArg = getArg('attachments', '');
+const attachmentsRoot = attachmentsArg ? path.resolve(attachmentsArg) : '';
 const fallbackCategory = getArg('category', '志愿活动');
 const limit = Number(getArg('limit', '0'));
+const maxImageBytes = 25 * 1024 * 1024;
 
 const categories: readonly string[] = ['护苗计划', '齐宝和志宝', '媒体报道', '志愿活动', '关于我们'];
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+if (attachmentsRoot) {
+  try {
+    const info = await stat(attachmentsRoot);
+    if (!info.isDirectory()) throw new Error('不是目录');
+  } catch {
+    console.error(`本地附件目录不存在或不可读：${attachmentsRoot}`);
+    process.exit(1);
+  }
+  console.log(`本地附件目录 ${attachmentsRoot}（存在时优先读取，缺失再联网）`);
+}
+
+/** 将原站 /data/attachment/ 后的路径安全映射到本地上传目录。 */
+function localAttachmentPath(source: string): string | null {
+  if (!attachmentsRoot) return null;
+  try {
+    const url = new URL(source);
+    if (!['gongyi020.com', 'www.gongyi020.com'].includes(url.hostname)) return null;
+    const prefix = '/data/attachment/';
+    if (!url.pathname.startsWith(prefix)) return null;
+    const relative = decodeURIComponent(url.pathname.slice(prefix.length));
+    const resolved = path.resolve(attachmentsRoot, relative);
+    const fromRoot = path.relative(attachmentsRoot, resolved);
+    if (!fromRoot || fromRoot === '..' || fromRoot.startsWith(`..${path.sep}`) || path.isAbsolute(fromRoot)) return null;
+    return resolved;
+  } catch {
+    return null;
+  }
+}
+
+async function readLocalImage(source: string): Promise<Uint8Array | undefined> {
+  const filePath = localAttachmentPath(source);
+  if (!filePath) return undefined;
+  try {
+    const info = await stat(filePath);
+    if (!info.isFile() || info.size <= 0 || info.size > maxImageBytes) return undefined;
+    return new Uint8Array(await readFile(filePath));
+  } catch {
+    return undefined;
+  }
+}
 
 /** 顺序下载并限速；网络错误、429 和 5xx 最多尝试 3 次，404/403 等明确错误不反复请求。 */
 async function downloadImage(url: string): Promise<Uint8Array> {
@@ -66,9 +111,9 @@ async function downloadImage(url: string): Promise<Uint8Array> {
       break;
     }
     const len = Number(res.headers.get('content-length') || 0);
-    if (len > 25 * 1024 * 1024) { lastError = new Error('超过 25MB，跳过'); break; }
+    if (len > maxImageBytes) { lastError = new Error('超过 25MB，跳过'); break; }
     const bin = new Uint8Array(await res.arrayBuffer());
-    if (bin.length > 25 * 1024 * 1024) { lastError = new Error('超过 25MB，跳过'); break; }
+    if (bin.length > maxImageBytes) { lastError = new Error('超过 25MB，跳过'); break; }
     return bin;
   }
   throw lastError;
@@ -95,6 +140,8 @@ const insertStmt = db.prepare(
 let created = 0;
 let skipped = 0;
 let imageCount = 0;
+let localImageCount = 0;
+let networkImageCount = 0;
 let processed = 0;
 
 for (const key of articleKeys) {
@@ -117,19 +164,30 @@ for (const key of articleKeys) {
   if (apply) {
     const saved = new Set<string>();
     for (const img of article.images) {
+      let fromLocal = false;
+      let fromNetwork = false;
       try {
         let bin: Uint8Array | undefined = img.file ? entries[img.file] : undefined;
-        if (!bin && img.source) bin = await downloadImage(img.source);
+        if (!bin && img.source) {
+          bin = await readLocalImage(img.source);
+          fromLocal = Boolean(bin);
+        }
+        if (!bin && img.source) {
+          fromNetwork = true;
+          bin = await downloadImage(img.source);
+        }
         if (!bin || !bin.length) continue;
         const dest = path.resolve('public' + img.publicPath);
         await mkdir(path.dirname(dest), { recursive: true });
         await writeFile(dest, bin);
         saved.add(img.publicPath);
         imageCount++;
+        if (fromLocal) localImageCount++;
+        if (fromNetwork) networkImageCount++;
       } catch (e) {
         console.log(`   图片失败 ${img.source || img.file}: ${(e as Error).message}`);
       } finally {
-        if (img.source) await delay(500);
+        if (fromNetwork) await delay(500);
       }
     }
     const cover = saved.has(article.coverImage)
@@ -159,4 +217,7 @@ for (const key of articleKeys) {
 
 console.log(`\n${apply ? '导入完成' : '预览完成（未写入，加 --apply 正式导入）'}`);
 console.log(`新增 ${apply ? created : processed} 篇候选，跳过已存在 ${skipped} 篇，写入图片 ${imageCount} 张`);
-if (apply) console.log('前台为动态渲染，文章即刻可见，可在后台「新闻动态」中调整分类/日期/头条。');
+if (apply) {
+  console.log(`图片读取：本地附件 ${localImageCount} 张，联网下载 ${networkImageCount} 张`);
+  console.log('前台为动态渲染，文章即刻可见，可在后台「新闻动态」中调整分类/日期/头条。');
+}
