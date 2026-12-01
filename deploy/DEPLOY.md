@@ -18,12 +18,17 @@
 通过 ECS 控制台「远程连接」或本地 `ssh root@101.96.226.251` 登录（Ubuntu/Debian，root 身份），执行：
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/qizhi020/qizhi-website/main/deploy/setup-server.sh)
+curl -fsSL https://raw.githubusercontent.com/qizhi020/qizhi-website/main/deploy/setup-server.sh -o /tmp/setup-server.sh
+bash /tmp/setup-server.sh
 ```
 
-脚本自动完成：安装 Nginx/Git/Certbot → Node.js 24 + pnpm → 克隆代码到 `/opt/qizhi-website` → 构建 → systemd 服务 `qizhi020` 常驻 → Nginx HTTP 反代。
+> **若第一条返回 404**：说明仓库为私有（raw 地址不允许匿名下载）。两种解决方式任选：
+> 1. 将仓库改为公开：GitHub 仓库 → Settings → General → 底部 Danger Zone → Change visibility → Make public（仓库无密钥等敏感信息，可安全公开）；
+> 2. 保持私有：在 GitHub 创建只读 Personal Access Token，然后执行
+>    `curl -fsSL -H "Authorization: Bearer <你的Token>" https://raw.githubusercontent.com/qizhi020/qizhi-website/main/deploy/setup-server.sh -o /tmp/setup-server.sh`，
+>    并在脚本执行前手动用 Token 克隆代码：`git clone https://<你的Token>@github.com/qizhi020/qizhi-website.git /opt/qizhi-website`。
 
-> 若 GitHub 仓库为私有，先配置 Deploy Key，或手动 `git clone` 到 `/opt/qizhi-website` 后再执行 `bash deploy/setup-server.sh`。
+脚本自动完成：安装 Nginx/Git/Certbot → Node.js 24 + pnpm → 克隆代码到 `/opt/qizhi-website` → 构建 → systemd 服务 `qizhi020` 常驻 → Nginx HTTP 反代。
 
 验证：`curl -I http://127.0.0.1:5000` 返回 200。
 

@@ -2,8 +2,9 @@
 # =============================================================================
 # 齐志公益官网 · 服务器一键安装（Ubuntu/Debian，以 root 执行）
 # 在服务器上运行：
-#   bash <(curl -fsSL https://raw.githubusercontent.com/qizhi020/qizhi-website/main/deploy/setup-server.sh)
-# 或克隆仓库后执行：bash deploy/setup-server.sh
+#   curl -fsSL https://raw.githubusercontent.com/qizhi020/qizhi-website/main/deploy/setup-server.sh -o /tmp/setup-server.sh
+#   bash /tmp/setup-server.sh
+# （仓库若为私有需先转为公开，或携带 Token 下载并手动克隆代码，详见 deploy/DEPLOY.md）
 #
 # 完成后继续执行 enable-https.sh 绑定 https://www.qizhi020.com
 # =============================================================================
