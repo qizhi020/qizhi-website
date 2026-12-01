@@ -33,9 +33,8 @@ server {
 
 # HTTPS 裸域（443）：301 到 www 主域，统一品牌与 SEO 入口
 server {
-    listen 443 ssl;
-    listen [::]:443 ssl;
-    http2 on;
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
     server_name qizhi020.com;
 
     ssl_certificate     /etc/letsencrypt/live/qizhi020.com/fullchain.pem;   # TODO: 替换为实际证书路径
@@ -46,9 +45,8 @@ server {
 
 # HTTPS 主域（443）：反向代理到 Next.js 应用
 server {
-    listen 443 ssl;
-    listen [::]:443 ssl;
-    http2 on;
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
     server_name www.qizhi020.com;
 
     ssl_certificate     /etc/letsencrypt/live/qizhi020.com/fullchain.pem;   # TODO: 替换为实际证书路径

@@ -26,6 +26,7 @@ done
 echo "==> 使用 webroot 方式签发证书"
 certbot certonly --webroot -w /var/www/certbot \
   -d qizhi020.com -d www.qizhi020.com \
+  --keep-until-expiring \
   --agree-tos --non-interactive -m admin@gzqz.org
 
 echo "==> 切换为 HTTPS 完整配置（含裸域 301、静态缓存、安全头）"

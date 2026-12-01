@@ -2,7 +2,10 @@ import { createServer } from 'http';
 import { parse } from 'url';
 import next from 'next';
 
-const dev = process.env.COZE_PROJECT_ENV !== 'PROD';
+// 沙箱环境读 COZE_PROJECT_ENV；独立服务器（systemd）读 NODE_ENV=production
+const dev = process.env.COZE_PROJECT_ENV
+  ? process.env.COZE_PROJECT_ENV !== 'PROD'
+  : process.env.NODE_ENV !== 'production';
 const hostname = process.env.HOSTNAME || 'localhost';
 const port = parseInt(process.env.PORT || '5000', 10);
 
