@@ -24,7 +24,7 @@ interface ImportedArticle {
   summary: string;
   content: string;
   coverImage: string;
-  images: { file: string; publicPath: string }[];
+  images: { file?: string; publicPath: string; source?: string }[];
 }
 
 const argv = process.argv.slice(2);
@@ -63,8 +63,6 @@ let imageCount = 0;
 let processed = 0;
 
 for (const key of articleKeys) {
-  if (limit > 0 && processed >= limit) break;
-  processed++;
   const article = JSON.parse(strFromU8(entries[key])) as ImportedArticle;
   const slug = `gongyi-${article.tid}`;
   const category = categories.includes(article.forum) ? article.forum : fallbackCategory;
@@ -74,25 +72,58 @@ for (const key of articleKeys) {
     console.log(`跳过（已存在）${slug} ${article.title}`);
     continue;
   }
+  // 已存在的文章不占批次额度，因此同一个大包可用 --limit 100 --apply 反复分批导入。
+  if (limit > 0 && processed >= limit) break;
+  processed++;
 
   console.log(`${apply ? '导入' : '预览'} [${article.publishedAt}] [${category}] ${article.title}`);
   console.log(`   来源 ${article.sourceUrl}，图片 ${article.images.length} 张，封面 ${article.coverImage}`);
 
   if (apply) {
+    const saved = new Set<string>();
     for (const img of article.images) {
-      const bin = entries[img.file];
-      if (!bin) continue;
-      const dest = path.resolve('public' + img.publicPath);
-      await mkdir(path.dirname(dest), { recursive: true });
-      await writeFile(dest, bin);
-      imageCount++;
+      try {
+        let bin = img.file ? entries[img.file] : undefined;
+        if (!bin && img.source) {
+          const res = await fetch(img.source, {
+            headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://www.gongyi020.com/' },
+            signal: AbortSignal.timeout(25000),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const len = Number(res.headers.get('content-length') || 0);
+          if (len > 25 * 1024 * 1024) throw new Error('超过 25MB，跳过');
+          bin = new Uint8Array(await res.arrayBuffer());
+          if (bin.length > 25 * 1024 * 1024) throw new Error('超过 25MB，跳过');
+          await new Promise((r) => setTimeout(r, 150));
+        }
+        if (!bin || !bin.length) continue;
+        const dest = path.resolve('public' + img.publicPath);
+        await mkdir(path.dirname(dest), { recursive: true });
+        await writeFile(dest, bin);
+        saved.add(img.publicPath);
+        imageCount++;
+      } catch (e) {
+        console.log(`   图片失败 ${img.source || img.file}: ${(e as Error).message}`);
+      }
     }
+    const cover = saved.has(article.coverImage)
+      ? article.coverImage
+      : ([...saved][0] || '/images/news/news-1.jpg');
+    // 移除下载失败的图片行，避免前台裂图
+    const finalContent = article.content
+      .split('\n')
+      .filter((line) => {
+        const m = line.match(/^!\[[^\]]*\]\(([^)]+)\)\s*$/);
+        return !m || saved.has(m[1]);
+      })
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n');
     insertStmt.run(
       slug,
       article.title,
       article.summary,
-      article.content,
-      article.coverImage,
+      finalContent,
+      cover,
       category,
       /^\d{4}-\d{2}-\d{2}$/.test(article.publishedAt) ? article.publishedAt : new Date().toISOString().slice(0, 10),
     );
@@ -101,5 +132,5 @@ for (const key of articleKeys) {
 }
 
 console.log(`\n${apply ? '导入完成' : '预览完成（未写入，加 --apply 正式导入）'}`);
-console.log(`新增 ${apply ? created : articleKeys.length - skipped} 篇候选，跳过已存在 ${skipped} 篇，写入图片 ${imageCount} 张`);
+console.log(`新增 ${apply ? created : processed} 篇候选，跳过已存在 ${skipped} 篇，写入图片 ${imageCount} 张`);
 if (apply) console.log('前台为动态渲染，文章即刻可见，可在后台「新闻动态」中调整分类/日期/头条。');
