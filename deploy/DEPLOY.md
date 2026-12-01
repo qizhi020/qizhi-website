@@ -83,7 +83,7 @@ systemctl restart qizhi020
 curl -I https://www.qizhi020.com/admin/login   # 200
 ```
 
-注意：`data/qizhi.db` 与 `public/uploads/` 均在服务器本地且已被 gitignore，`deploy/update.sh` 更新代码不会清空已发布内容和上传图片；备份时请同时备份这两个目录。
+注意：`data/qizhi.db`、`public/uploads/` 与 `public/images/gongyi020/content/` 均在服务器本地且已被 gitignore，`deploy/update.sh` 更新代码不会清空已发布内容、上传图片和迁移配图；备份时请同时备份这三个目录。运行时新增的两个图片目录由 `src/lib/runtime-static.ts` 直接提供，无需因上传或导入图片而重新构建。
 
 ## 备案提醒
 

@@ -56,6 +56,7 @@ logs/
 # 运行时数据（不上传仓库）
 data/
 public/uploads/
+public/images/gongyi020/content/
 
 # 内容迁移导出的压缩包（含第三方内容，不入库）
 exports/

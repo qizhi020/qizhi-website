@@ -1,6 +1,7 @@
 import { createServer } from 'http';
 import { parse } from 'url';
 import next from 'next';
+import { serveRuntimeStatic } from './lib/runtime-static';
 
 // 沙箱环境读 COZE_PROJECT_ENV；独立服务器（systemd）读 NODE_ENV=production
 const dev = process.env.COZE_PROJECT_ENV
@@ -17,6 +18,7 @@ app.prepare().then(() => {
   const server = createServer(async (req, res) => {
     try {
       const parsedUrl = parse(req.url!, true);
+      if (await serveRuntimeStatic(req, res)) return;
       await handle(req, res, parsedUrl);
     } catch (err) {
       console.error('Error occurred handling', req.url, err);

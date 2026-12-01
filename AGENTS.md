@@ -62,6 +62,7 @@ Banner 轮播 → 公益头条 → 捐赠数据带（含捐赠按钮）→ 公�
 
 - **域名**：主域 `www.qizhi020.com`，裸域 `qizhi020.com` 在 Nginx 层 301 到 www（应用层无需处理）。
 - **独立运行**：应用不依赖任何第三方平台域名，自带 SQLite 数据库（`data/qizhi.db`），单容器/单进程即可运行。
+- **运行时图片服务**：`src/lib/runtime-static.ts` 由自定义服务直接提供 `/images/gongyi020/content/` 与 `/uploads/`，避免生产模式只保证提供构建时已有的 `public/` 文件而导致新增图片 404；修改 `src/server.ts` 后需构建并重启。
 - **站内链接一律相对路径**；仅 SEO 绝对链接（canonical / OG / JSON-LD）使用 `config.siteUrl`，其取值优先级：`SITE_URL` 环境变量 > `COZE_PROJECT_DOMAIN_DEFAULT` > `https://www.qizhi020.com`。
 - **Nginx 参考配置**：`deploy/nginx.qizhi020.conf.example`（含 HTTPS、裸域 301、反代到 `DEPLOY_RUN_PORT`、静态资源缓存）。
 - **备案状态**：ICP 备案已于 2026-11-19 通过，页脚展示 `粤ICP备14025298号-9`（主体：粤ICP备14025298号），居中并链接 `https://beian.miit.gov.cn/`。统一社会信用代码 `52440104088235049H` 已填入 `config.charity.creditCode`。注意：开通访问后 30 日内需完成公安联网备案。若服务器接入商与备案接入商（火山引擎）不一致，需先在新接入商办理备案接入。
