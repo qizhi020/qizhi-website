@@ -219,5 +219,5 @@ console.log(`\n${apply ? '导入完成' : '预览完成（未写入，加 --appl
 console.log(`新增 ${apply ? created : processed} 篇候选，跳过已存在 ${skipped} 篇，写入图片 ${imageCount} 张`);
 if (apply) {
   console.log(`图片读取：本地附件 ${localImageCount} 张，联网下载 ${networkImageCount} 张`);
-  console.log('前台为动态渲染，文章即刻可见，可在后台「新闻动态」中调整分类/日期/头条。');
+  console.log('新文章首次访问时自动生成静态页，可在后台「新闻动态」中调整分类/日期/头条。');
 }

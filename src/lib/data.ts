@@ -95,6 +95,14 @@ export function listNews(query: NewsQuery): { list: NewsItem[]; total: number } 
   return { list, total: totalRow.c };
 }
 
+/** 静态文章生成与 sitemap 共用的轻量新闻索引，不读取正文。 */
+export function listNewsSeoEntries(): Pick<NewsItem, 'slug' | 'published_at' | 'created_at'>[] {
+  const db = getDb();
+  return db
+    .prepare('SELECT slug, published_at, created_at FROM news ORDER BY published_at DESC, id DESC')
+    .all() as unknown as Pick<NewsItem, 'slug' | 'published_at' | 'created_at'>[];
+}
+
 export function listLatestNews(limit: number): NewsItem[] {
   const db = getDb();
   return db

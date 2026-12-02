@@ -7,7 +7,9 @@ import { PageHero } from '@/components/site/page-hero';
 import { RichContent } from '@/components/site/rich-content';
 import { getProjectBySlug, getProjectNeighbors, listProjects } from '@/lib/data';
 
-export const dynamic = 'force-dynamic';
+/** 项目详情同样支持构建时静态生成与新增项目按需静态生成。 */
+export const dynamicParams = true;
+export const revalidate = false;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -20,10 +22,20 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
-  if (!project) return { title: '项目不存在' };
+  if (!project) return { title: '项目不存在', robots: { index: false, follow: false } };
+  const canonical = `/projects/${project.slug}`;
   return {
     title: project.title,
     description: project.summary,
+    alternates: { canonical },
+    robots: { index: true, follow: true },
+    openGraph: {
+      type: 'website',
+      url: canonical,
+      title: project.title,
+      description: project.summary,
+      images: project.cover_image ? [{ url: project.cover_image, alt: project.title }] : undefined,
+    },
   };
 }
 
